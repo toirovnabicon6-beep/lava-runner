@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#0b0d14">
+<title>LAVA RUNNER</title>
+<style>
+:root{--bg:#0b0d14;--panel:#151a27;--orange:#ff681b;--yellow:#ffd34e;--muted:#9ba4b7;--line:#283044}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 20%,#20263a 0,#0b0d14 65%);color:#f5f7fb;font-family:system-ui,Arial,sans-serif;min-height:100vh;display:flex;justify-content:center;align-items:center;padding:16px}
+.app{width:min(100%,760px)}header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.brand{font-weight:900;letter-spacing:2px;color:var(--orange);font-size:clamp(20px,5vw,30px)}.tag{font-size:11px;color:var(--muted);letter-spacing:2px}
+.stats{display:flex;gap:10px;margin-bottom:10px}.stat{flex:1;background:#151a27;border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center}.stat small{display:block;color:var(--muted);font-size:10px;letter-spacing:1px}.stat b{font-size:20px}
+.stage{position:relative;border:1px solid #343b50;border-radius:20px;overflow:hidden;background:#0e1220;box-shadow:0 18px 60px #0009}
+canvas{display:block;width:100%;height:auto;aspect-ratio:16/9;touch-action:manipulation}
+.overlay{position:absolute;inset:0;background:#080a11c9;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px}
+.overlay.hidden{display:none}.overlay h1{font-size:clamp(30px,8vw,56px);margin:0;color:var(--orange);text-shadow:0 0 24px #ff681b66;letter-spacing:2px}.overlay p{color:#c0c7d5;margin:8px 0 20px}
+button{border:0;border-radius:12px;padding:13px 22px;font-weight:800;letter-spacing:1px;color:#fff;background:linear-gradient(135deg,#ff8a24,#ed431b);box-shadow:0 6px 22px #ff5a1d40;cursor:pointer}
+button.secondary{background:#20283a;border:1px solid #3b465f;box-shadow:none}button:active{transform:scale(.98)}
+.actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}.foot{display:flex;justify-content:space-between;align-items:center;margin-top:12px;color:var(--muted);font-size:12px}.sound{background:#20283a;border:1px solid #3b465f;padding:8px 12px}
+.shop{position:absolute;inset:0;background:#0b0d14f5;display:none;padding:18px;overflow:auto}.shop.show{display:block}.shop h2{text-align:center;color:var(--yellow);margin:4px 0 10px}.skins{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.skin{background:#171e2d;border:1px solid var(--line);border-radius:13px;padding:12px;text-align:center}.swatch{height:26px;width:26px;border-radius:50%;margin:0 auto 7px;border:2px solid white}.skin button{padding:8px 12px;margin-top:8px;font-size:11px}.shopbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+@media(max-width:430px){body{padding:9px}.stats{gap:6px}.stat{padding:7px}.stat b{font-size:17px}.foot{font-size:10px}.skins{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body><main class="app">
+<header><div><div class="brand">LAVA RUNNER</div><div class="tag">AZNEX • ENDLESS RUN</div></div><div class="tag">WEB EDITION</div></header>
+<section class="stats"><div class="stat"><small>SCORE</small><b id="score">0</b></div><div class="stat"><small>BEST</small><b id="best">0</b></div><div class="stat"><small>COINS</small><b id="coins">0</b></div></section>
+<div class="stage">
+<canvas id="game" width="900" height="506" aria-label="Lava Runner game"></canvas>
+<div class="overlay" id="menu"><h1>LAVA RUNNER</h1><p>Jump over lava. Collect coins. Beat your record.</p><div class="actions"><button id="play">PLAY</button><button class="secondary" id="openShop">SKIN SHOP</button></div></div>
+<div class="overlay hidden" id="over"><h1>GAME OVER</h1><p id="result">Score: 0</p><div class="actions"><button id="retry">TRY AGAIN</button><button class="secondary" id="toMenu">MENU</button></div></div>
+<div class="shop" id="shop"><div class="shopbar"><b>YOUR COINS: <span id="shopCoins">0</span></b><button class="secondary" id="closeShop">CLOSE</button></div><h2>SKIN SHOP</h2><div class="skins" id="skins"></div></div>
+</div>
+<div class="foot"><span>Tap the game area or press SPACE to jump</span><button class="sound" id="sound">SOUND: OFF</button></div>
+</main>
+<script>
+(()=>{
+const c=document.getElementById('game'),ctx=c.getContext('2d'),W=c.width,H=c.height,ground=H*.80;
+const $=id=>document.getElementById(id);
+const skins=[['BLUE','#2896ff',0],['RED','#f03737',30],['GREEN','#32d278',60],['PURPLE','#aa50ff',100],['GOLD','#ffbe14',180]];
+let data={coins:0,best:0,owned:[0],selected:0};
+try{data={...data,...JSON.parse(localStorage.getItem('lavaRunnerSave')||'{}')}}catch(e){}
+const save=()=>{try{localStorage.setItem('lavaRunnerSave',JSON.stringify(data))}catch(e){};updateHUD()};
+function updateHUD(){ $('coins').textContent=data.coins;$('best').textContent=data.best;$('shopCoins').textContent=data.coins}
+let state='menu',score=0,runCoins=0,speed=7,frame=0,player={x:115,y:ground-66,w:38,h:66,vy:0},pits=[],money=[],particles=[],soundOn=false,audio;
+function beep(freq=600,dur=.08){if(!soundOn)return;try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();let o=audio.createOscillator(),g=audio.createGain();o.frequency.value=freq;o.connect(g);g.connect(audio.destination);g.gain.value=.045;o.start();o.stop(audio.currentTime+dur)}catch(e){}}
+function start(){state='game';score=0;runCoins=0;speed=7;frame=0;player.y=ground-player.h;player.vy=0;pits=[];money=[];particles=[];$('menu').classList.add('hidden');$('over').classList.add('hidden');$('shop').classList.remove('show');updateHUD()}
+function jump(){if(state==='game'&&player.y+player.h>=ground-1){player.vy=-17;beep(520)}}
+function end(){state='over';data.best=Math.max(data.best,score);data.coins+=runCoins;save();$('result').textContent=`Score: ${score}  •  Coins collected: ${runCoins}`;$('over').classList.remove('hidden');beep(150,.25)}
+function rectHit(a,b){return a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y}
+function drawPlayer(){let x=player.x,y=player.y+Math.abs(Math.sin(frame*.22))*2,col=skins[data.selected][1];ctx.fillStyle='#ffc39a';ctx.beginPath();ctx.arc(x+19,y+10,10,0,Math.PI*2);ctx.fill();ctx.fillStyle='#1b1b22';ctx.fillRect(x+22,y+7,3,3);ctx.fillStyle=col;ctx.beginPath();ctx.roundRect(x+9,y+21,20,25,5);ctx.fill();ctx.strokeStyle='#ffc39a';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(x+10,y+27);ctx.lineTo(x+2,y+39+Math.sin(frame*.25)*5);ctx.moveTo(x+28,y+27);ctx.lineTo(x+36,y+39-Math.sin(frame*.25)*5);ctx.stroke();ctx.strokeStyle='#f4f5fa';ctx.lineWidth=6;ctx.beginPath();let leg=Math.sin(frame*.35)*9;ctx.moveTo(x+14,y+45);ctx.lineTo(x+9+leg,y+64);ctx.moveTo(x+25,y+45);ctx.lineTo(x+30-leg,y+64);ctx.stroke()}
+function draw(){ctx.clearRect(0,0,W,H);let sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#11182b');sky.addColorStop(1,'#241923');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+ctx.fillStyle='#222b40';ctx.beginPath();ctx.moveTo(0,ground);ctx.lineTo(180,190);ctx.lineTo(360,ground);ctx.lineTo(610,240);ctx.lineTo(W,ground);ctx.fill();
+ctx.fillStyle='#332d35';ctx.fillRect(0,ground,W,H-ground);ctx.fillStyle='#ff681b';ctx.fillRect(0,ground-3,W,3);
+pits.forEach(p=>{ctx.fillStyle='#05060b';ctx.fillRect(p.x,ground,p.w,H-ground);ctx.fillStyle='#e7351b';ctx.fillRect(p.x,ground+13,p.w,18);ctx.fillStyle='#ff9b21';ctx.fillRect(p.x+5,ground+13,p.w-10,8);for(let i=0;i<5;i++){ctx.fillStyle='#ffd34e';ctx.beginPath();ctx.arc(p.x+12+i*20,ground+12+Math.sin(frame*.2+i)*5,4,0,7);ctx.fill()}});
+money.forEach(m=>{ctx.fillStyle='#ffd34e';ctx.shadowColor='#ffb21b';ctx.shadowBlur=15;ctx.beginPath();ctx.arc(m.x,m.y,11,0,7);ctx.fill();ctx.shadowBlur=0;ctx.fillStyle='#9b5410';ctx.font='bold 14px Arial';ctx.textAlign='center';ctx.fillText('$',m.x,m.y+5)});
+if(state==='game'||state==='over')drawPlayer();
+ctx.fillStyle='#fff';ctx.font='bold 23px Arial';ctx.textAlign='left';ctx.fillText('SCORE '+score,22,36);ctx.textAlign='right';ctx.fillText('BEST '+data.best,W-22,36);
+}
+let spawn=430,coinSpawn=650,last=0;
+function tick(t){let dt=Math.min((t-last)/16.67||1,2);last=t;if(state==='game'){frame+=dt;score+=dt/6;let points=Math.floor(score);speed=Math.min(17,7+Math.floor(points/100));player.vy+=.85*dt;player.y+=player.vy*dt;spawn-=speed*dt;coinSpawn-=speed*dt;if(spawn<=0){let w=65+Math.random()*60;pits.push({x:W+20,w});spawn=w+190+Math.random()*230}if(coinSpawn<=0){money.push({x:W+20,y:ground-(85+Math.random()*70),r:11});coinSpawn=500+Math.random()*350}
+pits.forEach(p=>p.x-=speed*dt);pits=pits.filter(p=>p.x+p.w>0);money.forEach(m=>m.x-=speed*dt);money=money.filter(m=>m.x>-20);
+money=money.filter(m=>{if(rectHit({x:player.x,y:player.y,w:player.w,h:player.h},{x:m.x-10,y:m.y-10,w:20,h:20})){runCoins++;beep(950,.06);return false}return true});
+let overPit=pits.some(p=>player.x+player.w>p.x&&player.x<p.x+p.w);if(player.y+player.h>=ground){if(overPit){end()}else{player.y=ground-player.h;player.vy=0}}
+$('score').textContent=Math.floor(score);$('coins').textContent=data.coins+runCoins;
+}draw();requestAnimationFrame(tick)}
+function renderSkins(){$('skins').innerHTML='';skins.forEach((s,i)=>{let el=document.createElement('div');el.className='skin';let owned=data.owned.includes(i);el.innerHTML=`<div class="swatch" style="background:${s[1]}"></div><b>${s[0]}</b><div style="color:#aab2c2;font-size:12px">${s[2]===0?'FREE':s[2]+' COINS'}</div><button data-skin="${i}">${data.selected===i?'SELECTED':owned?'SELECT':'BUY'}</button>`;$('skins').appendChild(el)});$('skins').querySelectorAll('button').forEach(b=>b.onclick=()=>{let i=+b.dataset.skin;if(data.owned.includes(i)){data.selected=i}else if(data.coins>=skins[i][2]){data.coins-=skins[i][2];data.owned.push(i);data.selected=i}else{b.textContent='NOT ENOUGH';return}save();renderSkins()})}
+$('play').onclick=start;$('retry').onclick=start;$('toMenu').onclick=()=>{$('over').classList.add('hidden');$('menu').classList.remove('hidden');state='menu'};$('openShop').onclick=()=>{$('menu').classList.add('hidden');$('shop').classList.add('show');renderSkins()};$('closeShop').onclick=()=>{$('shop').classList.remove('show');$('menu').classList.remove('hidden')};$('sound').onclick=()=>{soundOn=!soundOn;$('sound').textContent='SOUND: '+(soundOn?'ON':'OFF')};
+c.addEventListener('pointerdown',e=>{if(state==='game')jump()});window.addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='ArrowUp'){e.preventDefault();jump()}});
+updateHUD();requestAnimationFrame(tick);
+})();
+</script></body></html>
