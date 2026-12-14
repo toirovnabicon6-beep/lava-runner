@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#0b0d14">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
 <title>LAVA RUNNER</title>
 <style>
 :root{--bg:#0b0d14;--panel:#151a27;--orange:#ff681b;--yellow:#ffd34e;--muted:#9ba4b7;--line:#283044}
@@ -68,6 +69,13 @@ button:disabled{opacity:.55;cursor:not-allowed}
     </div>
     <div class="skins" id="skins"></div>
     <div class="note" id="shopNote">Buy colors with coins and equip your favorite look.</div>
+    <div id="developerPanel" style="display:none;margin-top:14px;padding:12px;background:#171e2d;border:1px solid #ff681b;border-radius:13px">
+      <h3 style="margin:0 0 10px;color:#ff9a42">DEVELOPER PANEL</h3>
+      <input id="grantPlayerId" inputmode="numeric" placeholder="Friend Telegram ID" style="width:100%;padding:12px;border-radius:9px;border:1px solid #3b465f;background:#0b0d14;color:white;margin-bottom:8px">
+      <select id="grantSkinId" style="width:100%;padding:12px;border-radius:9px;border:1px solid #3b465f;background:#0b0d14;color:white;margin-bottom:8px"></select>
+      <button id="grantSkinButton" style="width:100%">GIVE SKIN</button>
+      <div id="grantStatus" class="note"></div>
+    </div>
   </div>
 </div>
 <div class="foot"><span>Tap the game area or press SPACE to jump</span><button class="sound" id="sound">SOUND: OFF</button></div>
@@ -76,6 +84,35 @@ button:disabled{opacity:.55;cursor:not-allowed}
 (()=>{
 const c=document.getElementById('game'),ctx=c.getContext('2d'),W=c.width,H=c.height,ground=H*.80;
 const $=id=>document.getElementById(id);
+const API_BASE='https://integer-nutrition-pasta-declined.trycloudflare.com';
+const tg=window.Telegram&&window.Telegram.WebApp;
+const initData=tg?tg.initData:'';
+let serverProfile=null;
+async function api(path,options={}){
+ const headers={...(options.headers||{}),'X-Telegram-Init-Data':initData};
+ if(options.body)headers['Content-Type']='application/json';
+ const response=await fetch(API_BASE+path,{...options,headers});
+ const result=await response.json().catch(()=>({error:'Invalid server response'}));
+ if(!response.ok)throw new Error(result.error||('HTTP '+response.status));
+ return result;
+}
+async function loadServerProfile(){
+ if(!initData)return;
+ try{
+  serverProfile=await api('/api/me');
+  if(serverProfile.is_owner){
+   data.owned=regularSkins.map((_,i)=>i);
+   data.premiumOwned=premiumItems.map(x=>x.id);
+  }else{
+   serverProfile.owned_skins.forEach(id=>{
+    if(premiumItems.some(x=>x.id===id)&&!data.premiumOwned.includes(id))data.premiumOwned.push(id);
+   });
+  }
+  save();
+  if(serverProfile.is_owner)$('developerPanel').style.display='block';
+  renderShop();
+ }catch(e){console.warn('LAVA RUNNER server:',e.message)}
+}
 const regularSkins=[
  {name:'BLUE',color:'#2896ff',price:0},{name:'RED',color:'#f03737',price:30},
  {name:'GREEN',color:'#32d278',price:60},{name:'PURPLE',color:'#aa50ff',price:100},
@@ -138,7 +175,7 @@ function renderShop(){
   regularSkins.forEach((s,i)=>{let owned=data.owned.includes(i),el=document.createElement('div');el.className='skin';el.innerHTML=`<div class="swatch" style="background:${s.color}"></div><b>${s.name}</b><div class="desc">${s.price===0?'FREE':s.price+' COINS'}</div><button data-regular="${i}">${data.selected===i&&!data.equipped.skin?'EQUIPPED':owned?'EQUIP':'BUY'}</button>`;root.appendChild(el)});
   $('shopNote').textContent='Buy colors with coins. Your progress is saved on this device.';
  }else{
-  premiumItems.forEach(item=>{let owned=data.premiumOwned.includes(item.id),equipped=Object.values(data.equipped).includes(item.id),el=document.createElement('div');el.className='skin';let visual=item.type==='wings'?'🪽':item.type==='trail'?'✨':'●';el.innerHTML=`<div class="swatch" style="background:${item.color}">${item.type==='skin'?'':visual}</div><b>${item.name}</b><div class="desc">${item.desc}</div><button class="locked" data-premium="${item.id}" ${owned?'':'disabled'}>${equipped?'EQUIPPED':owned?'EQUIP':'⭐ PREMIUM'}</button>`;root.appendChild(el)});
+  premiumItems.forEach(item=>{let owned=(serverProfile&&serverProfile.is_owner)||data.premiumOwned.includes(item.id),equipped=Object.values(data.equipped).includes(item.id),el=document.createElement('div');el.className='skin';let visual=item.type==='wings'?'🪽':item.type==='trail'?'✨':'●';el.innerHTML=`<div class="swatch" style="background:${item.color}">${item.type==='skin'?'':visual}</div><b>${item.name}</b><div class="desc">${item.desc}</div><button class="locked" data-premium="${item.id}" ${owned?'':'disabled'}>${equipped?'EQUIPPED':owned?'EQUIP':'⭐ PREMIUM'}</button>`;root.appendChild(el)});
   $('shopNote').textContent='Premium cosmetics are displayed here. Telegram Stars payment is not connected yet, so these items are currently locked.';
  }
  root.querySelectorAll('[data-regular]').forEach(btn=>btn.onclick=()=>{let i=Number(btn.dataset.regular),s=regularSkins[i];if(data.owned.includes(i)){data.selected=i;data.equipped.skin=null}else if(data.coins>=s.price){data.coins-=s.price;data.owned.push(i);data.selected=i;data.equipped.skin=null}else{btn.textContent='NOT ENOUGH COINS';return}save();renderShop()});
@@ -152,9 +189,30 @@ $('closeShop').onclick=()=>{$('shop').classList.remove('show');$('menu').classLi
 $('coinsTab').onclick=()=>{shopMode='coins';$('coinsTab').classList.add('active');$('premiumTab').classList.remove('active');renderShop()};
 $('premiumTab').onclick=()=>{shopMode='premium';$('premiumTab').classList.add('active');$('coinsTab').classList.remove('active');renderShop()};
 $('sound').onclick=()=>{soundOn=!soundOn;$('sound').textContent='SOUND: '+(soundOn?'ON':'OFF')};
+function fillGrantOptions(){
+ const select=$('grantSkinId');
+ select.innerHTML='';
+ [...regularSkins.map((x,i)=>({id:'regular_'+i,name:x.name+' (COINS)'})),...premiumItems.map(x=>({id:x.id,name:x.name}))].forEach(x=>{
+  const option=document.createElement('option');option.value=x.id;option.textContent=x.name;select.appendChild(option);
+ });
+}
+fillGrantOptions();
+$('grantSkinButton').onclick=async()=>{
+ const playerId=$('grantPlayerId').value.trim();
+ const skinId=$('grantSkinId').value;
+ const status=$('grantStatus');
+ if(!/^\d{5,20}$/.test(playerId)){status.textContent='Enter a valid Telegram ID';return}
+ $('grantSkinButton').disabled=true;status.textContent='Sending...';
+ try{
+  await api('/api/admin/grant',{method:'POST',body:JSON.stringify({player_id:playerId,skin_id:skinId})});
+  status.textContent='Skin granted successfully!';
+  $('grantPlayerId').value='';
+ }catch(e){status.textContent='Error: '+e.message}
+ finally{$('grantSkinButton').disabled=false}
+};
 c.addEventListener('pointerdown',()=>{if(state==='game')jump()});
 window.addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='ArrowUp'){e.preventDefault();jump()}});
-updateHUD();requestAnimationFrame(tick);
+updateHUD();requestAnimationFrame(tick);if(tg){tg.ready();tg.expand()}loadServerProfile();
 })();
 </script>
 </body>
