@@ -101,8 +101,8 @@ button:disabled{opacity:.55;cursor:not-allowed}
 </section>
 <div class="stage">
   <canvas id="game" width="900" height="506" aria-label="Lava Runner game"></canvas><div class="power-hud" id="powerHud"></div><div class="weather-label" id="weatherLabel"></div>
-  <div class="overlay" id="menu"><div class="menu-kicker">AZNEX STUDIOS • SEASON 2</div><h1>LAVA RUNNER</h1><p>RUN • SURVIVE • CUSTOMIZE • CONQUER</p><div class="actions"><button id="play">▶ PLAY</button><button class="secondary" id="openGarage">🚘 GARAGE</button><button class="secondary" id="openCustomize">🎨 CUSTOMIZE</button><button class="secondary" id="openBoss">👑 BOSS MODE</button><button class="secondary" id="openLeaderboard">🌐 GLOBAL TOP</button><button class="secondary" id="openShop">🛍 SHOP</button><button class="secondary" id="openProfile">👤 PROFILE</button><button class="secondary" id="openPass">🎟 PASS</button><button class="secondary" id="openAchievements">🏅 ACHIEVEMENTS</button><button class="secondary" id="openSettings">⚙ SETTINGS</button><button class="secondary" id="openWorlds">🌍 WORLDS</button></div></div>
-  <div class="overlay hidden" id="over"><h1>GAME OVER</h1><p id="result">Score: 0</p><div class="actions"><button id="retry">TRY AGAIN</button><button class="secondary" id="toMenu">MENU</button></div></div>
+  <div class="overlay" id="menu"><div class="menu-kicker">AZNEX STUDIOS • SEASON 2</div><h1>LAVA RUNNER</h1><p>RUN • SURVIVE • CUSTOMIZE • CONQUER</p><div class="actions"><button id="play">▶ PLAY</button><button class="secondary" id="openGarage">🚘 GARAGE</button><button class="secondary" id="openCustomize">🎨 CUSTOMIZE</button><button class="secondary" id="openBoss">👑 BOSS MODE</button><button class="secondary" id="openLeaderboard">🌐 GLOBAL TOP</button><button class="secondary" id="openShop">🛍 SHOP</button><button class="secondary" id="openProfile">👤 PROFILE</button><button class="secondary" id="openRewards">🎁 REWARDS & ABILITIES</button><button class="secondary" id="openPass">🎟 PASS</button><button class="secondary" id="openAchievements">🏅 ACHIEVEMENTS</button><button class="secondary" id="openSettings">⚙ SETTINGS</button><button class="secondary" id="openWorlds">🌍 WORLDS</button></div></div>
+  <div class="overlay hidden" id="over"><h1>GAME OVER</h1><p id="result">Score: 0</p><div class="actions"><button id="continueRun" class="secondary" style="display:none">✨ FREE CONTINUE</button><button id="retry">TRY AGAIN</button><button class="secondary" id="toMenu">MENU</button></div></div>
   <div class="leaderboard-panel" id="leaderboardPanel"><div class="panel-head"><h2>🌐 GLOBAL RANKING</h2><button class="secondary" id="closeLeaderboard">CLOSE</button></div><div class="leader-note">ONLINE WORLDWIDE SCORES</div><div class="podium" id="podium"></div><div class="global-status" id="globalStatus">Connecting to leaderboard...</div><button class="secondary" id="refreshGlobal" style="width:100%;margin-top:10px">↻ REFRESH</button></div>
   <div class="profile-panel" id="profilePanel">
     <div class="panel-head"><h2 id="panelTitle">PLAYER PROFILE</h2><button class="secondary" id="closeProfile">CLOSE</button></div>
@@ -114,11 +114,11 @@ button:disabled{opacity:.55;cursor:not-allowed}
         <div class="profile-stat"><small>COINS EARNED</small><b id="profileEarned">0</b></div>
         <div class="profile-stat"><small>TOTAL SCORE</small><b id="profileTotalScore">0</b></div>
       </div>
-      <div class="profile-actions"><button class="secondary" id="editNickname">CHANGE NICKNAME</button><button id="showMissions">DAILY MISSIONS</button></div>
+      <div class="profile-actions"><button class="secondary" id="editNickname">CHANGE NICKNAME</button><button id="showMissions">DAILY & WEEKLY TASKS</button><button id="openChest">🎁 FREE DAILY CHEST</button><button class="secondary" id="openAbilities">⚡ ABILITIES</button></div>
     </div>
     <div id="missionsView" style="display:none">
       <div class="profile-sub" style="margin:0 0 10px">Complete today's tasks to earn coins. Progress resets each new day.</div>
-      <div class="mission-list" id="missionList"></div>
+      <div class="mission-list" id="missionList"></div><h3 style="color:#ffd36a;margin:16px 0 8px">WEEKLY CHALLENGES</h3><div class="mission-list" id="weeklyList"></div>
       <div class="profile-actions"><button class="secondary" id="backProfile">BACK TO PROFILE</button></div>
     </div>
     <div id="nicknameEditor" style="display:none;margin-top:12px">
@@ -132,7 +132,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
     <h2>ITEM SHOP</h2>
     <div class="tabs">
       <button class="tab active" id="coinsTab">🪙 COINS</button>
-      <button class="tab" id="premiumTab">⭐ PREMIUM</button>
+      <button class="tab" id="premiumTab">⭐ PREMIUM</button><button class="tab" id="collectionTab">📚 COLLECTION</button>
     </div>
     <div class="skins" id="skins"></div>
     <div class="note" id="shopNote">Buy colors with coins and equip your favorite look.</div>
@@ -212,16 +212,21 @@ const scoreRewards=[
 ];
 const rewardFor=id=>scoreRewards.find(x=>x.id===id);
 let data={coins:0,best:0,owned:[0],selected:0,premiumOwned:[],equipped:{skin:null,wings:null,trail:null},nickname:'',totalRuns:0,totalScore:0,totalCoinsEarned:0,daily:null,leaderboard:[],achievements:[],passClaimed:[],character:'runner',customColor:'#2896ff',biome:'volcano',settings:{sound:true,quality:'high'}};
-try{const old=JSON.parse(localStorage.getItem('lavaRunnerSave')||'{}');data={...data,...old};data.owned=Array.isArray(data.owned)?data.owned:[0];data.premiumOwned=Array.isArray(data.premiumOwned)?data.premiumOwned:[];data.equipped={skin:null,wings:null,trail:null,...(data.equipped||{})};data.achievements=Array.isArray(data.achievements)?data.achievements:[];data.passClaimed=Array.isArray(data.passClaimed)?data.passClaimed:[];data.settings={sound:true,quality:'high',...(data.settings||{})};data.character=data.character||'runner';data.customColor=data.customColor||null;data.biome=data.biome||'volcano'}catch(e){}
+try{const old=JSON.parse(localStorage.getItem('lavaRunnerSave')||'{}');data={...data,...old};data.abilityLevels={shield:0,magnet:0,double:0,doubleJump:0,...(data.abilityLevels||{})};data.owned=Array.isArray(data.owned)?data.owned:[0];data.premiumOwned=Array.isArray(data.premiumOwned)?data.premiumOwned:[];data.equipped={skin:null,wings:null,trail:null,...(data.equipped||{})};data.achievements=Array.isArray(data.achievements)?data.achievements:[];data.passClaimed=Array.isArray(data.passClaimed)?data.passClaimed:[];data.settings={sound:true,quality:'high',...(data.settings||{})};data.character=data.character||'runner';data.customColor=data.customColor||null;data.biome=data.biome||'volcano'}catch(e){}
 
 const todayKey=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const weeklyDefinitions=[{id:'week_runs',title:'MARATHON WEEK',desc:'Complete 10 runs',target:10,reward:180,unit:'runs'},{id:'week_coins',title:'COIN COLLECTOR',desc:'Collect 100 coins',target:100,reward:220,unit:'coins'},{id:'week_score',title:'HIGH SCORE WEEK',desc:'Reach 2,000 points in one run',target:2000,reward:250,unit:'points'}];
+const weekKey=()=>{const d=new Date(),m=new Date(d);m.setDate(d.getDate()-((d.getDay()+6)%7));return m.getFullYear()+'-'+String(m.getMonth()+1).padStart(2,'0')+'-'+String(m.getDate()).padStart(2,'0')};
 const dailyDefinitions=[
  {id:'runs',title:'WARM UP',desc:'Complete 2 runs',target:2,reward:25,unit:'runs'},
  {id:'coins',title:'COIN HUNTER',desc:'Collect 15 coins',target:15,reward:40,unit:'coins'},
  {id:'score',title:'VOLCANO CHALLENGE',desc:'Reach 300 points in one run',target:300,reward:60,unit:'points'}
 ];
 function ensureDaily(){
- const day=todayKey();
+ const day=todayKey(),week=weekKey();
+ if(!data.weekly||data.weekly.week!==week)data.weekly={week,progress:{week_runs:0,week_coins:0,week_score:0},claimed:[]};
+ data.weekly.progress=data.weekly.progress||{week_runs:0,week_coins:0,week_score:0};data.weekly.claimed=Array.isArray(data.weekly.claimed)?data.weekly.claimed:[];
+ if(!data.chestClaimed)data.chestClaimed='';
  if(!data.daily||data.daily.date!==day)data.daily={date:day,progress:{runs:0,coins:0,score:0},claimed:[]};
  data.daily.progress=data.daily.progress||{runs:0,coins:0,score:0};
  data.daily.claimed=Array.isArray(data.daily.claimed)?data.daily.claimed:[];
@@ -230,23 +235,23 @@ function updateDaily(id,value){
  ensureDaily();
  if(id==='score')data.daily.progress.score=Math.max(data.daily.progress.score||0,value);
  else data.daily.progress[id]=(data.daily.progress[id]||0)+value;
- dailyDefinitions.forEach(m=>{
-  if(!data.daily.claimed.includes(m.id)&&(data.daily.progress[m.id]||0)>=m.target){
-   data.daily.claimed.push(m.id);data.coins+=m.reward;
-  }
- });
+ dailyDefinitions.forEach(m=>{if(!data.daily.claimed.includes(m.id)&&(data.daily.progress[m.id]||0)>=m.target){data.daily.claimed.push(m.id);data.coins+=m.reward;data.totalCoinsEarned=(data.totalCoinsEarned||0)+m.reward;}});
+ const wk=id==='runs'?'week_runs':id==='coins'?'week_coins':id==='score'?'week_score':null;
+ if(wk){if(id==='score')data.weekly.progress[wk]=Math.max(data.weekly.progress[wk]||0,value);else data.weekly.progress[wk]=(data.weekly.progress[wk]||0)+value;weeklyDefinitions.forEach(m=>{if(!data.weekly.claimed.includes(m.id)&&(data.weekly.progress[m.id]||0)>=m.target){data.weekly.claimed.push(m.id);data.coins+=m.reward;data.totalCoinsEarned=(data.totalCoinsEarned||0)+m.reward;}})}
  save();
 }
 
 const save=()=>{try{localStorage.setItem('lavaRunnerSave',JSON.stringify(data))}catch(e){};updateHUD()};
 function updateHUD(){$('coins').textContent=data.coins;$('best').textContent=data.best;$('shopCoins').textContent=data.coins}
-let state='menu',score=0,runCoins=0,speed=7,frame=0,unlockedRewardsThisRun=[],nextEruptionScore=500,eruption={age:999,particles:[]},player={x:115,y:ground-66,w:38,h:66,vy:0},pits=[],money=[],powerups=[],powerEffects={magnet:0,shield:0,boost:0,double:0},powerSpawn=800,weatherFlash=0,weatherType=0,nextWeatherFrame=720,soundOn=false,audio;
+let state='menu',score=0,runCoins=0,speed=7,frame=0,jumpCount=0,continueUsed=false,eventFrames=0,activeEvent='',nextSecretEvent=900,unlockedRewardsThisRun=[],nextEruptionScore=500,eruption={age:999,particles:[]},player={x:115,y:ground-66,w:38,h:66,vy:0},pits=[],money=[],powerups=[],powerEffects={magnet:0,shield:0,boost:0,double:0},powerSpawn=800,weatherFlash=0,weatherType=0,nextWeatherFrame=720,soundOn=false,audio;
 const classmateRunSprite=new Image();
 classmateRunSprite.src='classmate-run-cycle.webp?v=3';
 
 function beep(freq=600,dur=.08){if(!soundOn)return;try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();let o=audio.createOscillator(),g=audio.createGain();o.frequency.value=freq;o.connect(g);g.connect(audio.destination);g.gain.value=.045;o.start();o.stop(audio.currentTime+dur)}catch(e){}}
-function start(){ensureDaily();state='game';score=0;runCoins=0;speed=7;frame=0;unlockedRewardsThisRun=[];nextEruptionScore=500;eruption={age:999,particles:[]};player.y=ground-player.h;player.vy=0;pits=[];money=[];powerups=[];powerEffects={magnet:0,shield:0,boost:0,double:0};powerSpawn=650+Math.random()*400;bossTimer=0;nextBossScore=1500;bossNotice=0;$('menu').classList.add('hidden');$('leaderboardPanel').classList.remove('show');$('over').classList.add('hidden');$('shop').classList.remove('show');updateHUD()}
-function jump(){if(state==='game'&&player.y+player.h>=ground-1){player.vy=-17;beep(520)}}
+function start(){ensureDaily();state='game';score=0;runCoins=0;speed=7;frame=0;jumpCount=0;continueUsed=false;eventFrames=0;activeEvent='';nextSecretEvent=900;$('continueRun').style.display='none';unlockedRewardsThisRun=[];nextEruptionScore=500;eruption={age:999,particles:[]};player.y=ground-player.h;player.vy=0;pits=[];money=[];powerups=[];powerEffects={magnet:0,shield:0,boost:0,double:0};powerSpawn=650+Math.random()*400;bossTimer=0;nextBossScore=1500;bossNotice=0;$('menu').classList.add('hidden');$('leaderboardPanel').classList.remove('show');$('over').classList.add('hidden');$('shop').classList.remove('show');updateHUD()}
+function jump(){if(state!=='game')return;const grounded=player.y+player.h>=ground-1;if(grounded)jumpCount=0;const maxJumps=(data.abilityLevels.doubleJump||0)>0?2:1;if(jumpCount<maxJumps){player.vy=jumpCount===0?-17:-15;jumpCount++;beep(jumpCount===2?680:520)}}
+function continueRun(){if(state!=='over'||continueUsed)return;continueUsed=true;state='game';$('over').classList.add('hidden');$('continueRun').style.display='none';pits=pits.filter(p=>p.x>player.x+player.w+90);player.y=ground-player.h;player.vy=0;jumpCount=0;powerEffects.shield=180;updatePowerHUD();beep(720,.15)}
+function claimDailyChest(){ensureDaily();if(data.chestClaimed===todayKey())return;const reward=50+Math.floor(Math.random()*51);data.chestClaimed=todayKey();data.coins+=reward;data.totalCoinsEarned=(data.totalCoinsEarned||0)+reward;save();alert('DAILY CHEST OPENED! You received '+reward+' coins.');renderProfile()}
 function triggerEruption(){
  eruption.age=0;eruption.particles=[];
  for(let i=0;i<46;i++){
@@ -255,7 +260,7 @@ function triggerEruption(){
   eruption.particles.push({x:600+(Math.random()-.5)*20,y:145,vx:Math.cos(angle)*force,vy:Math.sin(angle)*force-1.5,size:3+Math.random()*7,life:65+Math.random()*45,max:110,hot:Math.random()});
  }
 }
-function end(){state='over';data.best=Math.max(data.best,Math.floor(score));data.totalRuns=(data.totalRuns||0)+1;data.totalScore=(data.totalScore||0)+Math.floor(score);data.totalCoinsEarned=(data.totalCoinsEarned||0)+runCoins;data.coins+=runCoins;recordLeaderboard();const dailyAward=recordDailyLeaderboard();updateDaily('runs',1);updateDaily('score',Math.floor(score));checkAchievements();claimPassRewards();save();
+function end(){state='over';$('continueRun').style.display=continueUsed?'none':'block';data.best=Math.max(data.best,Math.floor(score));data.totalRuns=(data.totalRuns||0)+1;data.totalScore=(data.totalScore||0)+Math.floor(score);data.totalCoinsEarned=(data.totalCoinsEarned||0)+runCoins;data.coins+=runCoins;recordLeaderboard();const dailyAward=recordDailyLeaderboard();updateDaily('runs',1);updateDaily('score',Math.floor(score));checkAchievements();claimPassRewards();save();
  if(initData){api('/api/score',{method:'POST',body:JSON.stringify({score:Math.floor(score),nickname:data.nickname||((tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user&&tg.initDataUnsafe.user.username)||'PLAYER')})}).catch(e=>console.warn('Global score upload unavailable:',e.message))}
  $('result').textContent=`Score: ${Math.floor(score)} • Coins collected: ${runCoins}${dailyAward.prize?' • DAILY PLACE '+dailyAward.place+': +'+dailyAward.prize+' COINS':''}${unlockedRewardsThisRun.length?' • UNLOCKED: '+unlockedRewardsThisRun.join(', ')+'!':''}`;$('over').classList.remove('hidden');beep(150,.25)}
 function rectHit(a,b){return a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y}
@@ -517,14 +522,14 @@ async function openLeaderboard(){
   local.forEach((e,i)=>{const d=document.createElement('div');d.className='podium-card '+(i===0?'first':i===1?'second':'third');d.innerHTML='<div class="podium-rank">'+['🥇','🥈','🥉'][i]+'</div><div class="podium-name">'+String(e.name||'PLAYER').replace(/[<>]/g,'')+'</div><div class="podium-score">'+Number(e.score||0)+' pts</div>';root.appendChild(d)});
   $('globalStatus').textContent='GLOBAL SERVER NOT CONNECTED. Showing this device only. Server must provide GET /api/leaderboard and POST /api/score before worldwide scores can work.';
  }}
-function collectPower(p){powerEffects[p.type]=p.type==='shield'?1:p.type==='boost'?360:600;updatePowerHUD();beep(780,.12)}
+function collectPower(p){const level=data.abilityLevels[p.type]||0;powerEffects[p.type]=p.type==='shield'?1:p.type==='boost'?360:600+level*180;updatePowerHUD();beep(780,.12)}
 
-function tick(t){let dt=Math.min((t-last)/16.67||1,2);last=t;if(state==='game'){frame+=dt;if(frame>=nextWeatherFrame){weatherType=Math.floor(Math.random()*3);nextWeatherFrame=frame+600+Math.random()*900;if(weatherType===2)weatherFlash=8;}score+=dt/6;let points=Math.floor(score);Object.keys(powerEffects).forEach(k=>{if(powerEffects[k]>0)powerEffects[k]=Math.max(0,powerEffects[k]-dt)});if(weatherFlash>0)weatherFlash=Math.max(0,weatherFlash-dt);if(Math.floor(frame/900)%3===2&&Math.random()<.003)weatherFlash=5;powerSpawn-=speed*dt;if(powerSpawn<=0){const ts=['magnet','shield','double'],type=ts[Math.floor(Math.random()*ts.length)];powerups.push({x:W+25,y:ground-(95+Math.random()*80),type,color:type==='magnet'?'#54d8ff':type==='shield'?'#71e6a0':'#ffe16b'});powerSpawn=850+Math.random()*650}if(points>=nextEruptionScore){triggerEruption();nextEruptionScore+=500}if(points>=nextBossScore&&bossTimer<=0){bossTimer=600;bossNotice=100;nextBossScore+=1500;beep(240,.35)}if(bossNotice>0)bossNotice=Math.max(0,bossNotice-dt);if(bossTimer>0){bossTimer=Math.max(0,bossTimer-dt);if(bossTimer===0){data.coins+=100;data.totalCoinsEarned=(data.totalCoinsEarned||0)+100;data.bossWins=(data.bossWins||0)+1;save();$('result').textContent='VOLCANO GUARDIAN DEFEATED! +100 COINS';}}scoreRewards.forEach(reward=>{if(points>=reward.score&&!data.premiumOwned.includes(reward.id)){data.premiumOwned.push(reward.id);const item=premiumItems.find(x=>x.id===reward.id);if(item)unlockedRewardsThisRun.push(item.name);save()}});speed=Math.min(17,7+Math.floor(points/100));if(eruption.age<115){eruption.age+=dt;eruption.particles.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=.105*dt;p.vx*=.994;p.life-=dt})}player.vy+=.85*dt;player.y+=player.vy*dt;spawn-=speed*dt;coinSpawn-=speed*dt;
+function tick(t){let dt=Math.min((t-last)/16.67||1,2);last=t;if(state==='game'){frame+=dt;if(frame>=nextWeatherFrame){weatherType=Math.floor(Math.random()*3);nextWeatherFrame=frame+600+Math.random()*900;if(weatherType===2)weatherFlash=8;}score+=dt/6;let points=Math.floor(score);if(frame>=nextSecretEvent){activeEvent=Math.random()<.55?'GOLDEN RUN':'MYSTERY SURGE';eventFrames=600;nextSecretEvent=frame+1200+Math.random()*900;$('weatherLabel').textContent='SECRET EVENT: '+activeEvent;$('weatherLabel').classList.add('show');beep(880,.16)}if(eventFrames>0){eventFrames=Math.max(0,eventFrames-dt);if(eventFrames===0){activeEvent='';$('weatherLabel').classList.remove('show')}}Object.keys(powerEffects).forEach(k=>{if(powerEffects[k]>0)powerEffects[k]=Math.max(0,powerEffects[k]-dt)});if(weatherFlash>0)weatherFlash=Math.max(0,weatherFlash-dt);if(Math.floor(frame/900)%3===2&&Math.random()<.003)weatherFlash=5;powerSpawn-=speed*dt;if(powerSpawn<=0){const ts=['magnet','shield','double'],type=ts[Math.floor(Math.random()*ts.length)];powerups.push({x:W+25,y:ground-(95+Math.random()*80),type,color:type==='magnet'?'#54d8ff':type==='shield'?'#71e6a0':'#ffe16b'});powerSpawn=850+Math.random()*650}if(points>=nextEruptionScore){triggerEruption();nextEruptionScore+=500}if(points>=nextBossScore&&bossTimer<=0){bossTimer=600;bossNotice=100;nextBossScore+=1500;beep(240,.35)}if(bossNotice>0)bossNotice=Math.max(0,bossNotice-dt);if(bossTimer>0){bossTimer=Math.max(0,bossTimer-dt);if(bossTimer===0){data.coins+=100;data.totalCoinsEarned=(data.totalCoinsEarned||0)+100;data.bossWins=(data.bossWins||0)+1;save();$('result').textContent='VOLCANO GUARDIAN DEFEATED! +100 COINS';}}scoreRewards.forEach(reward=>{if(points>=reward.score&&!data.premiumOwned.includes(reward.id)){data.premiumOwned.push(reward.id);const item=premiumItems.find(x=>x.id===reward.id);if(item)unlockedRewardsThisRun.push(item.name);save()}});speed=Math.min(17,7+Math.floor(points/100));if(eruption.age<115){eruption.age+=dt;eruption.particles.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=.105*dt;p.vx*=.994;p.life-=dt})}player.vy+=.85*dt;player.y+=player.vy*dt;spawn-=speed*dt;coinSpawn-=speed*dt;
  if(spawn<=0){let w=65+Math.random()*60;pits.push({x:W+20,w});const randomGap=1200+Math.random()*600;spawn=w+randomGap}
  if(coinSpawn<=0){money.push({x:W+20,y:ground-(85+Math.random()*70),r:11});coinSpawn=500+Math.random()*350}
  pits.forEach(p=>p.x-=(speed+(powerEffects.boost>0?4:0))*dt);pits=pits.filter(p=>p.x+p.w>0);money.forEach(m=>{m.x-=(speed+(powerEffects.boost>0?4:0))*dt;if(powerEffects.magnet>0&&Math.abs(m.x-player.x)<210){m.x+=(player.x-m.x)*.10*dt;m.y+=(player.y+player.h/2-m.y)*.10*dt}});money=money.filter(m=>m.x>-20);powerups.forEach(p=>p.x-=(speed+(powerEffects.boost>0?4:0))*dt);powerups=powerups.filter(p=>{if(rectHit({x:player.x,y:player.y,w:player.w,h:player.h},{x:p.x-13,y:p.y-13,w:26,h:26})){collectPower(p);return false}return p.x>-30});
- money=money.filter(m=>{if(rectHit({x:player.x,y:player.y,w:player.w,h:player.h},{x:m.x-10,y:m.y-10,w:20,h:20})){const amount=powerEffects.double>0?2:1;runCoins+=amount;updateDaily('coins',amount);beep(950,.06);return false}return true});
- let overPit=pits.some(p=>player.x+player.w>p.x&&player.x<p.x+p.w);if(player.y+player.h>=ground){if(overPit){if(powerEffects.shield>0){powerEffects.shield=0;pits=pits.filter(p=>!(player.x+player.w>p.x&&player.x<p.x+p.w));player.vy=-12;updatePowerHUD()}else end()}else{player.y=ground-player.h;player.vy=0}}
+ money=money.filter(m=>{if(rectHit({x:player.x,y:player.y,w:player.w,h:player.h},{x:m.x-10,y:m.y-10,w:20,h:20})){const amount=powerEffects.double>0?2:1;runCoins+=amount*(activeEvent==='GOLDEN RUN'?2:1);updateDaily('coins',amount*(activeEvent==='GOLDEN RUN'?2:1));beep(950,.06);return false}return true});
+ let overPit=pits.some(p=>player.x+player.w>p.x&&player.x<p.x+p.w);if(player.y+player.h>=ground){jumpCount=0;if(overPit){if(powerEffects.shield>0){powerEffects.shield=0;pits=pits.filter(p=>!(player.x+player.w>p.x&&player.x<p.x+p.w));player.vy=-12;updatePowerHUD()}else end()}else{player.y=ground-player.h;player.vy=0}}
  $('score').textContent=Math.floor(score);$('coins').textContent=data.coins+runCoins;updatePowerHUD();
  }try{draw()}catch(err){console.error('LAVA RUNNER render error:',err)}requestAnimationFrame(tick)}
 let shopMode='coins';
@@ -534,14 +539,19 @@ function renderShop(){
  if(shopMode==='coins'){
   regularSkins.forEach((s,i)=>{let owned=data.owned.includes(i),el=document.createElement('div');el.className='skin';el.innerHTML=`<div class="swatch" style="background:${s.color}"></div><b>${s.name}</b><div class="desc">${s.price===0?'FREE':s.price+' COINS'}</div><button data-regular="${i}">${data.selected===i&&!data.equipped.skin?'EQUIPPED':owned?'EQUIP':'BUY'}</button>`;root.appendChild(el)});
   $('shopNote').textContent='Buy colors with coins. Your progress is saved on this device.';
- }else{
+ }else if(shopMode==='premium'){
   premiumItems.forEach(item=>{let owned=(serverProfile&&serverProfile.is_owner)||data.premiumOwned.includes(item.id),equipped=Object.values(data.equipped).includes(item.id),reward=rewardFor(item.id),el=document.createElement('div');el.className='skin';let visual=item.type==='wings'?'🪽':item.type==='trail'?'✨':'●';el.innerHTML=`<div class="swatch" style="background:${item.color}">${item.type==='skin'?'':visual}</div><b>${item.name}</b><div class="desc">${item.desc}<br>${reward?'FREE AT '+reward.score.toLocaleString('en-US')+' SCORE':'PREMIUM ITEM'}</div><button class="locked" data-premium="${item.id}" ${owned?'':'disabled'}>${equipped?'EQUIPPED':owned?'EQUIP':'🔒 '+(reward?reward.score.toLocaleString('en-US')+' SCORE':'PREMIUM')}</button>`;root.appendChild(el)});
-  $('shopNote').textContent='Earn premium rewards for free by reaching score milestones. Each reward stays unlocked on this device. Premium purchases can be offered separately.';
+  $('shopNote').textContent='Earn premium rewards for free by reaching score milestones. Each reward stays unlocked on this device.';
+ }else{
+  const total=regularSkins.length+premiumItems.length,ownedCount=data.owned.length+data.premiumOwned.length;
+  regularSkins.forEach((item,i)=>{const owned=data.owned.includes(i),el=document.createElement('div');el.className='skin';el.innerHTML='<div class="swatch" style="background:'+item.color+'"></div><b>'+item.name+'</b><div class="desc">'+(owned?'UNLOCKED':'LOCKED')+'</div>';root.appendChild(el)});
+  premiumItems.forEach(item=>{const owned=data.premiumOwned.includes(item.id),el=document.createElement('div');el.className='skin';el.innerHTML='<div class="swatch" style="background:'+item.color+'"></div><b>'+item.name+'</b><div class="desc">'+(owned?'UNLOCKED':'LOCKED')+'</div>';root.appendChild(el)});
+  $('shopNote').textContent='COLLECTION PROGRESS: '+ownedCount+'/'+total+' items unlocked. Keep playing to earn free rewards.';
  }
  root.querySelectorAll('[data-regular]').forEach(btn=>btn.onclick=()=>{let i=Number(btn.dataset.regular),s=regularSkins[i];if(data.owned.includes(i)){data.selected=i;data.equipped.skin=null}else if(data.coins>=s.price){data.coins-=s.price;data.owned.push(i);data.selected=i;data.equipped.skin=null}else{btn.textContent='NOT ENOUGH COINS';return}save();renderShop()});
  root.querySelectorAll('[data-premium]').forEach(btn=>btn.onclick=()=>{let item=premiumItems.find(v=>v.id===btn.dataset.premium);if(!item||!data.premiumOwned.includes(item.id))return;data.equipped[item.type]=item.id;save();renderShop()});
 }
-function openShop(){state='menu';$('menu').classList.add('hidden');$('over').classList.add('hidden');$('featurePanel').classList.remove('show');$('shop').classList.add('show');shopMode='coins';$('coinsTab').classList.add('active');$('premiumTab').classList.remove('active');renderShop()}
+function openShop(){state='menu';$('menu').classList.add('hidden');$('over').classList.add('hidden');$('featurePanel').classList.remove('show');$('shop').classList.add('show');shopMode='coins';$('coinsTab').classList.add('active');$('premiumTab').classList.remove('active');$('collectionTab').classList.remove('active');renderShop()}
 
 function openProfile(view='profile'){
  ensureDaily();$('menu').classList.add('hidden');$('over').classList.add('hidden');$('shop').classList.remove('show');$('profilePanel').classList.add('show');
@@ -549,7 +559,7 @@ function openProfile(view='profile'){
  if(view==='profile')renderProfile();else renderMissions();
 }
 function renderProfile(){
- const tgUser=tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user;
+ ensureDaily();const tgUser=tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user;
  const fallback='PLAYER';
  const name=(data.nickname|| (tgUser&&([tgUser.first_name,tgUser.last_name].filter(Boolean).join(' '))) || (tgUser&&tgUser.username) || fallback).slice(0,18);
  $('profileName').textContent=name;$('profileAvatar').textContent=(name[0]||'L').toUpperCase();
@@ -557,6 +567,7 @@ function renderProfile(){
  const level=Math.floor((data.totalScore||0)/1000)+1;
  $('profileLevel').textContent='LEVEL '+level;
  $('profileBest').textContent=data.best||0;$('profileRuns').textContent=data.totalRuns||0;$('profileEarned').textContent=data.totalCoinsEarned||0;$('profileTotalScore').textContent=data.totalScore||0;
+ $('openChest').textContent=data.chestClaimed===todayKey()?'✓ CHEST CLAIMED':'🎁 FREE DAILY CHEST';$('openChest').disabled=data.chestClaimed===todayKey();
 }
 function renderMissions(){
  ensureDaily();const root=$('missionList');root.innerHTML='';
@@ -566,6 +577,7 @@ function renderMissions(){
   el.innerHTML='<div class="mission-top"><span>'+m.title+'</span><span>'+(claimed?'✓ CLAIMED':'🪙 '+m.reward)+'</span></div><div class="mission-desc">'+m.desc+'</div><div class="progress-track"><div class="progress-fill" style="width:'+pct+'%"></div></div><div class="mission-foot"><span>'+progress+' / '+m.target+' '+m.unit+'</span><span>'+(claimed?'COMPLETED':pct+'%')+'</span></div>';
   root.appendChild(el);
  });
+ const weekly=$('weeklyList');weekly.innerHTML='';weeklyDefinitions.forEach(m=>{const progress=Math.min(m.target,data.weekly.progress[m.id]||0),claimed=data.weekly.claimed.includes(m.id),pct=Math.round(progress/m.target*100),el=document.createElement('div');el.className='mission';el.innerHTML='<div class="mission-top"><span>'+m.title+'</span><span>'+(claimed?'✓ CLAIMED':'🪙 '+m.reward)+'</span></div><div class="mission-desc">'+m.desc+'</div><div class="progress-track"><div class="progress-fill" style="width:'+pct+'%"></div></div><div class="mission-foot"><span>'+progress+' / '+m.target+' '+m.unit+'</span><span>'+(claimed?'COMPLETED':pct+'%')+'</span></div>';weekly.appendChild(el)});
 }
 function openNicknameEditor(){
  $('nicknameEditor').style.display='block';$('nicknameInput').value=data.nickname||'';$('nicknameInput').focus();
@@ -615,7 +627,12 @@ function showFeature(kind){
   }else if(kind==='customize'){
    $('featureTitle').textContent='🎨 CHARACTER CREATOR';
    html='<div class="feature-card"><b>CHOOSE YOUR RUNNER</b><div class="feature-actions">'+[['runner','🏃 RUNNER'],['pilot','🧑‍🚀 PILOT'],['ninja','🥷 NINJA']].map(x=>'<button class="bio-chip '+(data.character===x[0]?'active':'')+'" data-character="'+x[0]+'">'+x[1]+'</button>').join('')+'</div><small>Pick a character style, then choose a jacket color.</small></div><div class="feature-card"><b>JACKET COLOR</b><div class="custom-colors">'+customColors.map(color=>'<button class="color-choice '+((data.customColor||selectedColor())===color?'active':'')+'" data-color="'+color+'" style="background:'+color+'" aria-label="Choose '+color+'"></button>').join('')+'</div><div class="feature-actions"><button class="secondary" id="resetCustomColor">RESET TO EQUIPPED SKIN</button></div></div>';
-  }else if(kind==='settings'){
+  }else if(kind==='abilities'){
+  $('featureTitle').textContent='⚡ RUNNER ABILITIES';
+  const defs=[['shield','🛡 SHIELD','Absorb one pit collision; upgrades extend duration.'],['magnet','🧲 MAGNET','Attract coins for longer.'],['double','×2 COINS','Double collected coins for longer.'],['doubleJump','⬆ DOUBLE JUMP','Unlock a second jump in mid-air.']];
+  html='<div class="feature-card"><b>UPGRADE WITH GAME COINS</b><p>All abilities can be earned through play. No real-money purchase required.</p><b>YOUR COINS: '+data.coins+'</b></div>';
+  defs.forEach(([id,name,desc])=>{const level=data.abilityLevels[id]||0,max=id==='doubleJump'?1:3,cost=(level+1)*100;html+='<div class="feature-card"><div class="feature-row"><b>'+name+'</b><b>LEVEL '+level+'/'+max+'</b></div><small>'+desc+'</small><div class="feature-actions"><button data-ability="'+id+'" '+(level>=max?'disabled':'')+'>'+(level>=max?'MAX LEVEL':'UPGRADE • '+cost+' COINS')+'</button></div></div>'});
+ }else if(kind==='settings'){
   $('featureTitle').textContent='⚙ SETTINGS';
   html='<div class="feature-card"><b>SOUND</b><p>Game sound effects</p><div class="feature-actions"><button id="toggleSound">'+(data.settings.sound?'SOUND: ON':'SOUND: OFF')+'</button></div></div><div class="feature-card"><b>GRAPHICS</b><p>Choose visual effects quality</p><div class="feature-actions"><button id="qualityHigh" class="secondary">HIGH</button><button id="qualityLow" class="secondary">LOW</button></div><small>Low mode reduces decorative particles to improve performance on slower phones.</small></div>';
  }else if(kind==='world'){
@@ -630,6 +647,7 @@ function showFeature(kind){
   root.querySelectorAll('[data-character]').forEach(b=>b.onclick=()=>{data.character=b.dataset.character;save();showFeature(kind==='world'?'world':'customize')});
  root.querySelectorAll('[data-biome]').forEach(b=>b.onclick=()=>{data.biome=b.dataset.biome;data.visitedWorlds=Array.isArray(data.visitedWorlds)?data.visitedWorlds:[];if(!data.visitedWorlds.includes(data.biome))data.visitedWorlds.push(data.biome);checkAchievements();save();showFeature('world')});
  root.querySelectorAll('[data-character]').forEach(b=>b.onclick=()=>{data.character=b.dataset.character;save();showFeature('world')});
+ root.querySelectorAll('[data-ability]').forEach(b=>b.onclick=()=>{const id=b.dataset.ability,level=data.abilityLevels[id]||0,max=id==='doubleJump'?1:3,cost=(level+1)*100;if(level>=max||data.coins<cost){b.textContent=level>=max?'MAX LEVEL':'NEED '+cost+' COINS';return}data.coins-=cost;data.abilityLevels[id]=level+1;save();showFeature('abilities')});
  const qh=$('qualityHigh'),ql=$('qualityLow');if(qh)qh.classList.toggle('active',data.settings.quality==='high');if(ql)ql.classList.toggle('active',data.settings.quality==='low');
 }
 function openFeature(kind){state='menu';showFeature(kind)}
@@ -639,7 +657,7 @@ function bindControl(id,action){
  const el=$(id);if(!el)return;
  el.onclick=e=>{e.preventDefault();action()};
 }
-bindControl('play',start);
+bindControl('play',start);bindControl('continueRun',continueRun);bindControl('openRewards',()=>openFeature('abilities'));bindControl('openAbilities',()=>openFeature('abilities'));bindControl('openChest',claimDailyChest);
 bindControl('openGarage',()=>openFeature('garage'));bindControl('openCustomize',()=>openFeature('customize'));bindControl('openBoss',startBossMode);
 bindControl('retry',start);
 bindControl('toMenu',()=>{$('over').classList.add('hidden');$('menu').classList.remove('hidden');state='menu'});
@@ -653,7 +671,8 @@ bindControl('editNickname',openNicknameEditor);
 bindControl('cancelNickname',()=>{$('nicknameEditor').style.display='none'});
 bindControl('saveNickname',()=>{const v=$('nicknameInput').value.trim();if(!v)return;data.nickname=v.slice(0,18);save();$('nicknameEditor').style.display='none';renderProfile()});
 bindControl('closeShop',()=>{$('shop').classList.remove('show');$('menu').classList.remove('hidden')});
-bindControl('coinsTab',()=>{shopMode='coins';$('coinsTab').classList.add('active');$('premiumTab').classList.remove('active');renderShop()});
+bindControl('coinsTab',()=>{shopMode='coins';$('coinsTab').classList.add('active');$('premiumTab').classList.remove('active');$('collectionTab').classList.remove('active');renderShop()});
+bindControl('collectionTab',()=>{shopMode='collection';$('collectionTab').classList.add('active');$('coinsTab').classList.remove('active');$('premiumTab').classList.remove('active');renderShop()});
 bindControl('premiumTab',()=>{shopMode='premium';$('premiumTab').classList.add('active');$('coinsTab').classList.remove('active');renderShop()});
 soundOn=!!data.settings.sound;$('sound').textContent='SOUND: '+(soundOn?'ON':'OFF');bindControl('sound',()=>{soundOn=!soundOn;data.settings.sound=soundOn;save();$('sound').textContent='SOUND: '+(soundOn?'ON':'OFF')});
 bindControl('fullscreen',toggleFullscreen);
