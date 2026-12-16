@@ -183,7 +183,11 @@ const premiumItems=[
  {id:'angelwings',name:'ANGEL WINGS',type:'wings',color:'#e9f4ff',desc:'White wings behind your runner'},
  {id:'flamewings',name:'FLAME WINGS',type:'wings',color:'#ff6a18',desc:'Fiery orange wings'},
  {id:'neontrail',name:'NEON VINYL',type:'trail',color:'#19f5e5',desc:'Neon trail effect while running'},
- {id:'lavatrail',name:'LAVA VINYL',type:'trail',color:'#ff4a18',desc:'Lava-colored trail effect'}
+ {id:'lavatrail',name:'LAVA VINYL',type:'trail',color:'#ff4a18',desc:'Lava-colored trail effect'},
+ {id:'frostbite',name:'FROSTBITE',type:'skin',color:'#9beaff',desc:'Season Pass level 5 reward'},
+ {id:'cyberSkin',name:'CYBER',type:'skin',color:'#ff4de1',desc:'Season Pass level 10 reward'},
+ {id:'voidSkin',name:'VOID',type:'skin',color:'#7050b8',desc:'Season Pass level 20 reward'},
+ {id:'solarSkin',name:'SOLAR',type:'skin',color:'#ffd34e',desc:'Season Pass level 30 reward'}
 ];
 const scoreRewards=[
  {id:'magmaskin',score:2000},
@@ -339,34 +343,32 @@ function draw(){
  let sky=ctx.createLinearGradient(0,0,0,H);
  sky.addColorStop(0,palette.sky[0]);sky.addColorStop(.38,palette.sky[1]);sky.addColorStop(.67,palette.sky[2]);sky.addColorStop(1,palette.sky[3]);
  ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
- // Warm sun glow behind the volcanic skyline
- let sunGlow=ctx.createRadialGradient(690,175,8,690,175,190);sunGlow.addColorStop(0,"#ffb45b55");sunGlow.addColorStop(.38,"#f36b3b22");sunGlow.addColorStop(1,"#f36b3b00");ctx.fillStyle=sunGlow;ctx.fillRect(470,0,440,ground);
- ctx.save();ctx.globalAlpha=.78;ctx.shadowColor="#ff9c55";ctx.shadowBlur=28;ctx.fillStyle="#ffb56b";ctx.beginPath();ctx.arc(710,142,27,0,Math.PI*2);ctx.fill();ctx.restore();
- // Smoke columns drifting above the volcano
- for(let i=0;i<7;i++){
-  let sx=570+i*19+Math.sin(frame*.006+i)*13, sy=100-i*22;
-  ctx.save();ctx.globalAlpha=.10+(i%3)*.025;ctx.fillStyle='#171923';ctx.shadowColor='#171923';ctx.shadowBlur=22;
-  ctx.beginPath();ctx.ellipse(sx,sy,19+i*3,34+i*4,-.18,0,Math.PI*2);ctx.fill();ctx.restore();
- }
- // Atmospheric haze at the horizon
- let haze=ctx.createLinearGradient(0,190,0,ground+20);
- haze.addColorStop(0,'#ffb06a00');haze.addColorStop(1,'#ff9b5a44');
- ctx.fillStyle=haze;ctx.fillRect(0,170,W,ground-150);
- // Distant ridgelines
- function ridge(color,points){ctx.fillStyle=color;ctx.beginPath();ctx.moveTo(0,ground);points.forEach(p=>ctx.lineTo(p[0],p[1]));ctx.lineTo(W,ground);ctx.closePath();ctx.fill()}
- ridge('#34303a',[[0,278],[85,220],[150,254],[250,178],[330,250],[435,192],[530,260],[650,202],[760,255],[850,195],[W,240]]);
- ridge('#252633',[[0,ground],[90,265],[185,290],[285,215],[380,276],[490,220],[600,279],[720,215],[820,270],[W,230]]);
- // Main volcano, with an uneven crater and dark lava channels
- ctx.fillStyle='#191c28';ctx.beginPath();ctx.moveTo(410,ground);ctx.lineTo(475,270);ctx.lineTo(535,205);ctx.lineTo(574,147);ctx.lineTo(600,130);ctx.lineTo(617,151);ctx.lineTo(642,160);ctx.lineTo(680,230);ctx.lineTo(750,ground);ctx.closePath();ctx.fill();
- ctx.strokeStyle='#5b3433';ctx.lineWidth=5;ctx.globalAlpha=.65;ctx.beginPath();ctx.moveTo(580,174);ctx.lineTo(548,252);ctx.lineTo(520,302);ctx.moveTo(631,187);ctx.lineTo(660,258);ctx.stroke();ctx.globalAlpha=1;
- ctx.fillStyle='#ff9a4b';ctx.shadowColor='#ff4b1b';ctx.shadowBlur=24;ctx.beginPath();ctx.ellipse(601,145,16,4,-.1,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
- // Biome landmarks make each selected world visually distinct.
- if(data.biome==='city'){
-  for(let i=0;i<9;i++){const bx=i*112-((frame*.18)%112),bh=70+(i*37)%125;ctx.fillStyle=i%2?'#171d38':'#222342';ctx.fillRect(bx,ground-bh,72,bh);ctx.fillStyle='#73eaff88';for(let wy=ground-bh+12;wy<ground-12;wy+=19)for(let wx=bx+10;wx<bx+65;wx+=18)ctx.fillRect(wx,wy,6,8)}
+ // Each world has its own complete skyline and atmosphere.
+ if(data.biome==='volcano'){
+  let sunGlow=ctx.createRadialGradient(690,175,8,690,175,190);sunGlow.addColorStop(0,"#ffb45b55");sunGlow.addColorStop(.38,"#f36b3b22");sunGlow.addColorStop(1,"#f36b3b00");ctx.fillStyle=sunGlow;ctx.fillRect(470,0,440,ground);
+  ctx.save();ctx.globalAlpha=.78;ctx.shadowColor="#ff9c55";ctx.shadowBlur=28;ctx.fillStyle="#ffb56b";ctx.beginPath();ctx.arc(710,142,27,0,Math.PI*2);ctx.fill();ctx.restore();
+  for(let i=0;i<7;i++){let sx=570+i*19+Math.sin(frame*.006+i)*13,sy=100-i*22;ctx.save();ctx.globalAlpha=.10+(i%3)*.025;ctx.fillStyle='#171923';ctx.shadowColor='#171923';ctx.shadowBlur=22;ctx.beginPath();ctx.ellipse(sx,sy,19+i*3,34+i*4,-.18,0,Math.PI*2);ctx.fill();ctx.restore()}
+  let haze=ctx.createLinearGradient(0,190,0,ground+20);haze.addColorStop(0,'#ffb06a00');haze.addColorStop(1,'#ff9b5a44');ctx.fillStyle=haze;ctx.fillRect(0,170,W,ground-150);
+  function ridge(color,points){ctx.fillStyle=color;ctx.beginPath();ctx.moveTo(0,ground);points.forEach(p=>ctx.lineTo(p[0],p[1]));ctx.lineTo(W,ground);ctx.closePath();ctx.fill()}
+  ridge('#34303a',[[0,278],[85,220],[150,254],[250,178],[330,250],[435,192],[530,260],[650,202],[760,255],[850,195],[W,240]]);
+  ridge('#252633',[[0,ground],[90,265],[185,290],[285,215],[380,276],[490,220],[600,279],[720,215],[820,270],[W,230]]);
+  ctx.fillStyle='#191c28';ctx.beginPath();ctx.moveTo(410,ground);ctx.lineTo(475,270);ctx.lineTo(535,205);ctx.lineTo(574,147);ctx.lineTo(600,130);ctx.lineTo(617,151);ctx.lineTo(642,160);ctx.lineTo(680,230);ctx.lineTo(750,ground);ctx.closePath();ctx.fill();
+  ctx.strokeStyle='#5b3433';ctx.lineWidth=5;ctx.globalAlpha=.65;ctx.beginPath();ctx.moveTo(580,174);ctx.lineTo(548,252);ctx.lineTo(520,302);ctx.moveTo(631,187);ctx.lineTo(660,258);ctx.stroke();ctx.globalAlpha=1;
+  ctx.fillStyle='#ff9a4b';ctx.shadowColor='#ff4b1b';ctx.shadowBlur=24;ctx.beginPath();ctx.ellipse(601,145,16,4,-.1,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
+ }else if(data.biome==='city'){
+  ctx.save();ctx.fillStyle='#d8c9ff';ctx.shadowColor='#a58cff';ctx.shadowBlur=35;ctx.beginPath();ctx.arc(700,105,32,0,Math.PI*2);ctx.fill();ctx.restore();
+  for(let i=0;i<55;i++){const sx=(i*137)%W,sy=(i*67)%175;ctx.fillStyle=i%3?'#d9e7ff99':'#ff78e8bb';ctx.fillRect(sx,sy,2,2)}
+  for(let i=0;i<12;i++){const bx=i*82-((frame*.22)%82),bh=85+(i*53)%145;ctx.fillStyle=i%2?'#151b38':'#202348';ctx.fillRect(bx,ground-bh,65,bh);ctx.fillStyle=i%3?'#65eaffaa':'#ff62d5aa';for(let wy=ground-bh+12;wy<ground-10;wy+=19)for(let wx=bx+9;wx<bx+58;wx+=16)ctx.fillRect(wx,wy,6,8);ctx.fillStyle='#8e6cff';ctx.fillRect(bx+25,ground-bh-9,3,9)}
+  ctx.fillStyle='#ff65dc22';ctx.fillRect(0,ground-12,W,12);
  }else if(data.biome==='ice'){
-  ctx.fillStyle='#bdeaff88';for(let i=0;i<7;i++){const bx=i*145-((frame*.12)%145);ctx.beginPath();ctx.moveTo(bx,ground);ctx.lineTo(bx+34,ground-95-(i%3)*24);ctx.lineTo(bx+68,ground);ctx.closePath();ctx.fill()}
+  ctx.save();const aur=ctx.createLinearGradient(0,35,W,185);aur.addColorStop(0,'#52ffe000');aur.addColorStop(.5,'#62f4e855');aur.addColorStop(1,'#83caff00');ctx.fillStyle=aur;ctx.beginPath();ctx.moveTo(0,100);ctx.quadraticCurveTo(220,10,410,105);ctx.quadraticCurveTo(620,195,W,55);ctx.lineTo(W,150);ctx.lineTo(0,170);ctx.closePath();ctx.fill();ctx.restore();
+  ctx.fillStyle='#d9f6ff';ctx.shadowColor='#b9efff';ctx.shadowBlur=24;ctx.beginPath();ctx.arc(710,105,25,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
+  for(let i=0;i<8;i++){const bx=i*130-((frame*.12)%130),peak=125+(i%3)*36;ctx.fillStyle=i%2?'#315d80':'#477d9c';ctx.beginPath();ctx.moveTo(bx-45,ground);ctx.lineTo(bx+30,ground-peak);ctx.lineTo(bx+105,ground);ctx.closePath();ctx.fill();ctx.fillStyle='#d9f7ff';ctx.beginPath();ctx.moveTo(bx+30,ground-peak);ctx.lineTo(bx+10,ground-peak+42);ctx.lineTo(bx+43,ground-peak+34);ctx.closePath();ctx.fill()}
+  ctx.fillStyle='#b8eaff22';ctx.fillRect(0,ground-8,W,8);
  }else if(data.biome==='lab'){
-  ctx.strokeStyle='#8affd088';ctx.lineWidth=4;for(let i=0;i<4;i++){const bx=90+i*220;ctx.beginPath();ctx.arc(bx,ground-18,48,Math.PI,0);ctx.lineTo(bx+48,ground);ctx.lineTo(bx-48,ground);ctx.closePath();ctx.stroke();ctx.fillStyle='#52d9ba22';ctx.fill()}
+  ctx.strokeStyle='#51ffd033';ctx.lineWidth=1;for(let x=0;x<W;x+=40)for(let y=35;y<ground;y+=40)ctx.strokeRect(x,y,40,40);
+  for(let i=0;i<5;i++){const bx=65+i*180;ctx.save();ctx.shadowColor='#62ffd0';ctx.shadowBlur=18;ctx.strokeStyle='#72ffd4';ctx.lineWidth=4;ctx.beginPath();ctx.arc(bx,ground-22,47,Math.PI,0);ctx.lineTo(bx+47,ground-22);ctx.lineTo(bx-47,ground-22);ctx.closePath();ctx.stroke();ctx.fillStyle='#48e8c022';ctx.fill();ctx.restore();ctx.fillStyle='#a8ffe8';ctx.fillRect(bx-3,ground-75,6,8)}
+  ctx.fillStyle='#a8ffe822';ctx.fillRect(0,ground-14,W,14);
  }
  // Timed volcanic eruption: glowing lava bursts, sparks and a rising ash cloud.
  if(eruption.age<115){
@@ -539,12 +541,15 @@ function checkAchievements(){
  data.achievements=Array.isArray(data.achievements)?data.achievements:[];
  achievementDefs.forEach(a=>{if(!data.achievements.includes(a.id)&&a.test()){data.achievements.push(a.id);data.coins+=a.reward;data.totalCoinsEarned=(data.totalCoinsEarned||0)+a.reward}});
 }
-const passRewards=Array.from({length:30},(_,i)=>({level:i+1,xp:(i+1)*500,coins:25+(i%5)*5}));
-function claimPassRewards(){
- data.passClaimed=Array.isArray(data.passClaimed)?data.passClaimed:[];
- const xp=data.totalScore||0;
- passRewards.forEach(r=>{if(xp>=r.xp&&!data.passClaimed.includes(r.level)){data.passClaimed.push(r.level);data.coins+=r.coins;data.totalCoinsEarned=(data.totalCoinsEarned||0)+r.coins}});
-}
+const passRewards=Array.from({length:30},(_,i)=>({level:i+1,xp:(i+1)*500,coins:30+(i%5)*10,skin:({5:'frostbite',10:'cyberSkin',20:'voidSkin',30:'solarSkin'})[i+1]||null}));
+ function claimPassRewards(){
+  data.passClaimed=Array.isArray(data.passClaimed)?data.passClaimed:[];
+  const xp=data.totalScore||0;
+  passRewards.forEach(r=>{if(xp>=r.xp&&!data.passClaimed.includes(r.level)){
+   data.passClaimed.push(r.level);data.coins+=r.coins;data.totalCoinsEarned=(data.totalCoinsEarned||0)+r.coins;
+   if(r.skin&&!data.premiumOwned.includes(r.skin))data.premiumOwned.push(r.skin);
+  }});
+ }
 function showFeature(kind){
  $('menu').classList.add('hidden');$('over').classList.add('hidden');$('shop').classList.remove('show');$('profilePanel').classList.remove('show');$('leaderboardPanel').classList.remove('show');$('featurePanel').classList.add('show');
  const root=$('featureContent');let html='';
@@ -552,7 +557,7 @@ function showFeature(kind){
   $('featureTitle').textContent='🎟 SEASON PASS';
   const xp=data.totalScore||0,level=Math.min(30,Math.floor(xp/500)),next=Math.min(30,level+1),pct=level>=30?100:Math.floor((xp-level*500)/500*100);
   html='<div class="feature-card"><div class="feature-row"><b>SEASON 1 • LEVEL '+level+'/30</b><b>'+xp+' XP</b></div><div class="feature-progress"><span style="width:'+pct+'%"></span></div><small>Earn XP by playing. Every 500 total score XP unlocks a free reward.</small></div>';
-  passRewards.forEach(r=>{const got=data.passClaimed.includes(r.level),unlocked=xp>=r.xp;html+='<div class="feature-card"><div class="feature-row"><b>LEVEL '+r.level+'</b><span>'+(got?'✓ CLAIMED':unlocked?'🪙 '+r.coins+' COINS':'🔒 '+r.xp+' XP')+'</span></div></div>'});
+  passRewards.forEach(r=>{const got=data.passClaimed.includes(r.level),unlocked=xp>=r.xp,item=r.skin?premiumItems.find(v=>v.id===r.skin):null;html+='<div class="feature-card"><div class="feature-row"><b>LEVEL '+r.level+'</b><span>'+(got?'✓ CLAIMED':unlocked?'🎁 READY TO CLAIM':'🔒 '+r.xp+' XP')+'</span></div><small>🪙 '+r.coins+' COINS'+(item?' + ✨ '+item.name+' SKIN':'')+(got?' • AUTO-CLAIMED':'')+'</small></div>'});
  }else if(kind==='achievements'){
   $('featureTitle').textContent='🏅 ACHIEVEMENTS';checkAchievements();
   achievementDefs.forEach(a=>{const got=data.achievements.includes(a.id);html+='<div class="feature-card"><div class="feature-row"><b>'+(got?'🏅 ':'🔒 ')+a.name+'</b><span>'+(got?'UNLOCKED':'+'+a.reward+' COINS')+'</span></div><small>'+a.desc+'</small></div>'});
