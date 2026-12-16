@@ -24,7 +24,7 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:16/9;touch-action:manip
 .overlay.hidden{display:none}
 .overlay h1{font-size:clamp(30px,8vw,58px);margin:0;color:#ff7134;text-shadow:0 0 12px #ff5a24aa,0 0 36px #ff3b1b66;letter-spacing:3px}
 .overlay p{color:#d0d5df;margin:10px 0 22px}
-button{border:1px solid #ffb06a55;border-radius:13px;padding:12px 20px;font-weight:850;letter-spacing:.8px;color:#fff;background:linear-gradient(135deg,#ff9b3d,#f0441d);box-shadow:0 7px 24px #ff5a1d45,inset 0 1px #ffffff55;cursor:pointer}
+button{touch-action:manipulation;position:relative;z-index:8;border:1px solid #ffb06a55;border-radius:13px;padding:12px 20px;font-weight:850;letter-spacing:.8px;color:#fff;background:linear-gradient(135deg,#ff9b3d,#f0441d);box-shadow:0 7px 24px #ff5a1d45,inset 0 1px #ffffff55;cursor:pointer}
 button.secondary{background:linear-gradient(145deg,#283247,#171e2c);border:1px solid #ffffff25;box-shadow:none}
 button:disabled{opacity:.55;cursor:not-allowed}
 .actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
@@ -571,12 +571,10 @@ function showFeature(kind){
  const qh=$('qualityHigh'),ql=$('qualityLow');if(qh)qh.classList.toggle('active',data.settings.quality==='high');if(ql)ql.classList.toggle('active',data.settings.quality==='low');
 }
 function openFeature(kind){state='menu';showFeature(kind)}
-// Bind controls directly. Pointer-up supports mobile WebViews; click remains for keyboard/accessibility.
+// Use the native click event for touch, mouse, and keyboard activation.
 function bindControl(id,action){
  const el=$(id);if(!el)return;
- let lastPointerAction=0;
- el.addEventListener('pointerup',e=>{if(e.button!==undefined&&e.button!==0)return;e.preventDefault();lastPointerAction=Date.now();action()});
- el.addEventListener('click',e=>{if(Date.now()-lastPointerAction<700)return;e.preventDefault();action()});
+ el.onclick=e=>{e.preventDefault();action()};
 }
 bindControl('play',start);
 bindControl('retry',start);
