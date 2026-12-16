@@ -156,69 +156,67 @@ function selectedColor(){
  return regular?regular.color:'#2896ff';
 }
 function drawPlayer(){
- const running=state==='game';
- const x=player.x, y=player.y;
+ const running=state==='game',x=player.x,y=player.y;
  const grounded=player.y+player.h>=ground-1;
- const phase=running&&grounded?frame*.30:0;
- const legA=running?Math.sin(phase):0;
- const legB=running?Math.sin(phase+Math.PI):0;
- const armA=running?Math.sin(phase+Math.PI):0;
- const armB=running?Math.sin(phase):0;
- const bob=running&&grounded?Math.max(0,Math.cos(phase*2))*1.8:0;
- const top=y+ bob;
- const skin='#c88d6c';
+ const phase=running&&grounded?frame*.24:0;
+ const stride=running?Math.sin(phase):0;
+ const lift=running&&grounded?Math.max(0,Math.cos(phase*2))*2:0;
+ const top=y+lift, skin='#c88d6c';
  ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
- // Ground shadow
- ctx.save();ctx.globalAlpha=.3;ctx.fillStyle='#05070b';ctx.beginPath();ctx.ellipse(x+19,ground+3,25,5,0,0,Math.PI*2);ctx.fill();ctx.restore();
- // Legs: both complete, articulated, with visible shoes
- function leg(side, swing, front){
-  const hipX=x+(side===0?15:24), hipY=top+43;
-  const kneeX=hipX+Math.sin(swing)*7;
-  const kneeY=top+54-Math.max(0,Math.cos(swing))*3;
-  const ankleX=kneeX+Math.sin(swing+1.05)*8;
-  const ankleY=top+66-Math.max(0,Math.cos(swing+1.05))*5;
-  ctx.strokeStyle=front?'#282b36':'#1a1d28';ctx.lineWidth=8;
+ // Soft contact shadow
+ ctx.save();ctx.globalAlpha=.28;ctx.fillStyle='#05070b';ctx.beginPath();ctx.ellipse(x+20,ground+3,25,5,0,0,Math.PI*2);ctx.fill();ctx.restore();
+ // Side-view running legs: feet always point FORWARD (right); legs alternate forward/back.
+ function drawLeg(phaseOffset,front){
+  const p=phase+phaseOffset;
+  const swing=Math.sin(p);
+  const liftFoot=Math.max(0,Math.cos(p));
+  const hipX=x+20,hipY=top+43;
+  const kneeX=hipX+swing*9+(front?2:-2);
+  const kneeY=top+54-liftFoot*5;
+  const ankleX=hipX-swing*13;
+  const ankleY=top+65-liftFoot*12;
+  ctx.strokeStyle=front?'#303543':'#171d2a';ctx.lineWidth=9;
   ctx.beginPath();ctx.moveTo(hipX,hipY);ctx.lineTo(kneeX,kneeY);ctx.lineTo(ankleX,ankleY);ctx.stroke();
-  ctx.strokeStyle='#090d15';ctx.lineWidth=5;
-  ctx.beginPath();ctx.moveTo(ankleX-2,ankleY);ctx.quadraticCurveTo(ankleX+5,ankleY+1,ankleX+11,ankleY+2);ctx.stroke();
-  ctx.fillStyle='#657080';ctx.fillRect(ankleX+3,ankleY,4,1.5);
+  // Forward-facing sneaker, toe points right on both strides.
+  ctx.fillStyle='#10141e';ctx.beginPath();
+  ctx.moveTo(ankleX-3,ankleY-3);ctx.quadraticCurveTo(ankleX+3,ankleY-5,ankleX+8,ankleY-1);
+  ctx.lineTo(ankleX+14,ankleY+1);ctx.quadraticCurveTo(ankleX+15,ankleY+5,ankleX+9,ankleY+5);
+  ctx.lineTo(ankleX-3,ankleY+4);ctx.closePath();ctx.fill();
+  ctx.strokeStyle='#aeb7c5';ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(ankleX+1,ankleY+3);ctx.lineTo(ankleX+12,ankleY+3);ctx.stroke();
  }
- leg(0,legA,false);leg(1,legB,true);
- // Arms, jacket sleeves, hands
- function arm(side,swing){
-  const shoulderX=x+(side===0?9:29), shoulderY=top+25;
-  const elbowX=shoulderX+(side===0?-7:7)+Math.sin(swing)*6;
-  const elbowY=top+35+Math.cos(swing)*3;
-  const handX=elbowX+(side===0?-5:5)+Math.sin(swing+1)*3;
-  const handY=top+43-Math.max(0,Math.cos(swing))*2;
-  ctx.strokeStyle='#263247';ctx.lineWidth=8;
+ drawLeg(Math.PI,false);drawLeg(0,true);
+ // Arms swing opposite to the legs along the forward/back axis.
+ function drawArm(offset,front){
+  const p=phase+offset, swing=Math.sin(p);
+  const shoulderX=x+20+(front?7:-7),shoulderY=top+26;
+  const elbowX=shoulderX-swing*10;
+  const elbowY=top+36+Math.max(0,Math.cos(p))*2;
+  const handX=elbowX-swing*8;
+  const handY=top+43+Math.max(0,-Math.cos(p))*3;
+  ctx.strokeStyle=front?'#29364d':'#172238';ctx.lineWidth=8;
   ctx.beginPath();ctx.moveTo(shoulderX,shoulderY);ctx.lineTo(elbowX,elbowY);ctx.lineTo(handX,handY);ctx.stroke();
-  ctx.strokeStyle='#59677e';ctx.lineWidth=1.2;
-  ctx.beginPath();ctx.moveTo(shoulderX,shoulderY+3);ctx.lineTo(elbowX,elbowY+2);ctx.stroke();
-  ctx.fillStyle=skin;ctx.beginPath();ctx.ellipse(handX,handY+3,3.3,4,0,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle='#718098';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(shoulderX,shoulderY+2);ctx.lineTo(elbowX,elbowY+2);ctx.stroke();
+  ctx.fillStyle=skin;ctx.beginPath();ctx.ellipse(handX,handY+2,3.4,4,0,0,Math.PI*2);ctx.fill();
  }
- arm(0,armA);arm(1,armB);
- // Padded dark jacket torso
- const jacket=ctx.createLinearGradient(x+6,top+20,x+33,top+47);
- jacket.addColorStop(0,'#46536b');jacket.addColorStop(.42,selectedColor());jacket.addColorStop(1,'#101827');
+ drawArm(0,false);drawArm(Math.PI,true);
+ // Padded dark jacket body
+ const jacket=ctx.createLinearGradient(x+7,top+19,x+34,top+49);
+ jacket.addColorStop(0,'#52617a');jacket.addColorStop(.4,selectedColor());jacket.addColorStop(1,'#101827');
  ctx.fillStyle=jacket;ctx.strokeStyle='#0b1220';ctx.lineWidth=1.5;
- ctx.beginPath();ctx.roundRect(x+7,top+20,25,27,5);ctx.fill();ctx.stroke();
- // collar and central zipper
- ctx.fillStyle='#d8e0eb';ctx.beginPath();ctx.moveTo(x+14,top+19);ctx.lineTo(x+19,top+25);ctx.lineTo(x+24,top+19);ctx.closePath();ctx.fill();
+ ctx.beginPath();ctx.roundRect(x+8,top+20,25,27,5);ctx.fill();ctx.stroke();
+ // Collar, zipper, quilt seams and pocket
+ ctx.fillStyle='#d8e0eb';ctx.beginPath();ctx.moveTo(x+14,top+19);ctx.lineTo(x+20,top+25);ctx.lineTo(x+25,top+19);ctx.closePath();ctx.fill();
  ctx.strokeStyle='#aeb8c9';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x+20,top+25);ctx.lineTo(x+20,top+45);ctx.stroke();
- // quilt seams and chest pocket
- ctx.strokeStyle='rgba(190,204,224,.35)';
- for(let k=0;k<3;k++){ctx.beginPath();ctx.moveTo(x+9,top+29+k*5);ctx.lineTo(x+30,top+31+k*5);ctx.stroke()}
+ ctx.strokeStyle='rgba(190,204,224,.38)';
+ for(let k=0;k<3;k++){ctx.beginPath();ctx.moveTo(x+10,top+29+k*5);ctx.lineTo(x+30,top+31+k*5);ctx.stroke()}
  ctx.fillStyle='#121b2b';ctx.beginPath();ctx.roundRect(x+23,top+27,7,8,2);ctx.fill();
  ctx.fillStyle='#b87850';ctx.fillRect(x+24,top+28,5,2);
- // Neck and head
- ctx.fillStyle=skin;ctx.fillRect(x+16,top+14,8,8);
+ // Neck and right-facing side profile
+ ctx.fillStyle=skin;ctx.fillRect(x+17,top+14,8,8);
  ctx.beginPath();ctx.ellipse(x+20,top+10,9,10,0,0,Math.PI*2);ctx.fill();
- // Hair silhouette
  ctx.fillStyle='#1b1920';ctx.beginPath();ctx.moveTo(x+11,top+11);ctx.quadraticCurveTo(x+8,top-1,x+19,top-1);ctx.quadraticCurveTo(x+30,top-1,x+29,top+11);ctx.lineTo(x+26,top+7);ctx.quadraticCurveTo(x+19,top+4,x+13,top+9);ctx.closePath();ctx.fill();
- // Eye, nose and mouth facing right
  ctx.fillStyle='#292027';ctx.beginPath();ctx.arc(x+24,top+10,1.2,0,Math.PI*2);ctx.fill();
- ctx.strokeStyle='#965e50';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x+27,top+14);ctx.lineTo(x+29,top+15);ctx.stroke();
+ ctx.strokeStyle='#965e50';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x+27,top+14);ctx.lineTo(x+30,top+15);ctx.stroke();
  ctx.restore();
 }
 function draw(){
