@@ -357,20 +357,22 @@ function renderShop(){
  root.querySelectorAll('[data-premium]').forEach(btn=>btn.onclick=()=>{let item=premiumItems.find(v=>v.id===btn.dataset.premium);if(!item||!data.premiumOwned.includes(item.id))return;data.equipped[item.type]=item.id;save();renderShop()});
 }
 function openShop(){state='menu';$('menu').classList.add('hidden');$('over').classList.add('hidden');$('shop').classList.add('show');shopMode='coins';$('coinsTab').classList.add('active');$('premiumTab').classList.remove('active');renderShop()}
-// One delegated click handler keeps every game control responsive on desktop and mobile.
-document.addEventListener('click',e=>{
- const button=e.target.closest('button');if(!button)return;
- switch(button.id){
-  case 'play':case 'retry':start();break;
-  case 'toMenu':$('over').classList.add('hidden');$('menu').classList.remove('hidden');state='menu';break;
-  case 'openShop':openShop();break;
-  case 'closeShop':$('shop').classList.remove('show');$('menu').classList.remove('hidden');break;
-  case 'coinsTab':shopMode='coins';$('coinsTab').classList.add('active');$('premiumTab').classList.remove('active');renderShop();break;
-  case 'premiumTab':shopMode='premium';$('premiumTab').classList.add('active');$('coinsTab').classList.remove('active');renderShop();break;
-  case 'sound':soundOn=!soundOn;$('sound').textContent='SOUND: '+(soundOn?'ON':'OFF');break;
-  case 'fullscreen':toggleFullscreen();break;
- }
-});
+// Bind controls directly. Pointer-up supports mobile WebViews; click remains for keyboard/accessibility.
+function bindControl(id,action){
+ const el=$(id);if(!el)return;
+ let lastPointerAction=0;
+ el.addEventListener('pointerup',e=>{if(e.button!==undefined&&e.button!==0)return;e.preventDefault();lastPointerAction=Date.now();action()});
+ el.addEventListener('click',e=>{if(Date.now()-lastPointerAction<700)return;e.preventDefault();action()});
+}
+bindControl('play',start);
+bindControl('retry',start);
+bindControl('toMenu',()=>{$('over').classList.add('hidden');$('menu').classList.remove('hidden');state='menu'});
+bindControl('openShop',openShop);
+bindControl('closeShop',()=>{$('shop').classList.remove('show');$('menu').classList.remove('hidden')});
+bindControl('coinsTab',()=>{shopMode='coins';$('coinsTab').classList.add('active');$('premiumTab').classList.remove('active');renderShop()});
+bindControl('premiumTab',()=>{shopMode='premium';$('premiumTab').classList.add('active');$('coinsTab').classList.remove('active');renderShop()});
+bindControl('sound',()=>{soundOn=!soundOn;$('sound').textContent='SOUND: '+(soundOn?'ON':'OFF')});
+bindControl('fullscreen',toggleFullscreen);
 window.addEventListener('error',e=>{console.error('LAVA RUNNER:',e.message);const menu=$('menu');if(menu&&!menu.classList.contains('hidden')){const p=menu.querySelector('p');if(p)p.textContent='Game loading issue: '+e.message;}});
 
 async function toggleFullscreen(){
