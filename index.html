@@ -360,6 +360,14 @@ function draw(){
  ctx.fillStyle='#191c28';ctx.beginPath();ctx.moveTo(410,ground);ctx.lineTo(475,270);ctx.lineTo(535,205);ctx.lineTo(574,147);ctx.lineTo(600,130);ctx.lineTo(617,151);ctx.lineTo(642,160);ctx.lineTo(680,230);ctx.lineTo(750,ground);ctx.closePath();ctx.fill();
  ctx.strokeStyle='#5b3433';ctx.lineWidth=5;ctx.globalAlpha=.65;ctx.beginPath();ctx.moveTo(580,174);ctx.lineTo(548,252);ctx.lineTo(520,302);ctx.moveTo(631,187);ctx.lineTo(660,258);ctx.stroke();ctx.globalAlpha=1;
  ctx.fillStyle='#ff9a4b';ctx.shadowColor='#ff4b1b';ctx.shadowBlur=24;ctx.beginPath();ctx.ellipse(601,145,16,4,-.1,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
+ // Biome landmarks make each selected world visually distinct.
+ if(data.biome==='city'){
+  for(let i=0;i<9;i++){const bx=i*112-((frame*.18)%112),bh=70+(i*37)%125;ctx.fillStyle=i%2?'#171d38':'#222342';ctx.fillRect(bx,ground-bh,72,bh);ctx.fillStyle='#73eaff88';for(let wy=ground-bh+12;wy<ground-12;wy+=19)for(let wx=bx+10;wx<bx+65;wx+=18)ctx.fillRect(wx,wy,6,8)}
+ }else if(data.biome==='ice'){
+  ctx.fillStyle='#bdeaff88';for(let i=0;i<7;i++){const bx=i*145-((frame*.12)%145);ctx.beginPath();ctx.moveTo(bx,ground);ctx.lineTo(bx+34,ground-95-(i%3)*24);ctx.lineTo(bx+68,ground);ctx.closePath();ctx.fill()}
+ }else if(data.biome==='lab'){
+  ctx.strokeStyle='#8affd088';ctx.lineWidth=4;for(let i=0;i<4;i++){const bx=90+i*220;ctx.beginPath();ctx.arc(bx,ground-18,48,Math.PI,0);ctx.lineTo(bx+48,ground);ctx.lineTo(bx-48,ground);ctx.closePath();ctx.stroke();ctx.fillStyle='#52d9ba22';ctx.fill()}
+ }
  // Timed volcanic eruption: glowing lava bursts, sparks and a rising ash cloud.
  if(eruption.age<115){
   const t=eruption.age,fade=Math.max(0,1-t/115),pulse=Math.sin(Math.min(1,t/12)*Math.PI);
@@ -547,7 +555,7 @@ function showFeature(kind){
   passRewards.forEach(r=>{const got=data.passClaimed.includes(r.level),unlocked=xp>=r.xp;html+='<div class="feature-card"><div class="feature-row"><b>LEVEL '+r.level+'</b><span>'+(got?'✓ CLAIMED':unlocked?'🪙 '+r.coins+' COINS':'🔒 '+r.xp+' XP')+'</span></div></div>'});
  }else if(kind==='achievements'){
   $('featureTitle').textContent='🏅 ACHIEVEMENTS';checkAchievements();
-  achievementDefs.forEach(a=>{const got=data.achievements.includes(a.id);html+='<div class="feature-card"><div class="feature-row"><b>'+(got?'🏅 ':'🔒 ')+a.name+'</b><span>'+(got?'UNLOCKED':'+'+a.reward+' COINS)+'</span></div><small>'+a.desc+'</small></div>'});
+  achievementDefs.forEach(a=>{const got=data.achievements.includes(a.id);html+='<div class="feature-card"><div class="feature-row"><b>'+(got?'🏅 ':'🔒 ')+a.name+'</b><span>'+(got?'UNLOCKED':'+'+a.reward+' COINS')+'</span></div><small>'+a.desc+'</small></div>'});
  }else if(kind==='settings'){
   $('featureTitle').textContent='⚙ SETTINGS';
   html='<div class="feature-card"><b>SOUND</b><p>Game sound effects</p><div class="feature-actions"><button id="toggleSound">'+(data.settings.sound?'SOUND: ON':'SOUND: OFF')+'</button></div></div><div class="feature-card"><b>GRAPHICS</b><p>Choose visual effects quality</p><div class="feature-actions"><button id="qualityHigh" class="secondary">HIGH</button><button id="qualityLow" class="secondary">LOW</button></div><small>Low mode reduces decorative particles to improve performance on slower phones.</small></div>';
