@@ -170,7 +170,9 @@ async function loadServerProfile(){
 const regularSkins=[
  {name:'BLUE',color:'#2896ff',price:0},{name:'RED',color:'#f03737',price:30},
  {name:'GREEN',color:'#32d278',price:60},{name:'PURPLE',color:'#aa50ff',price:100},
- {name:'GOLD',color:'#ffbe14',price:180}
+ {name:'GOLD',color:'#ffbe14',price:180},
+ {name:'ICE',color:'#70e7ff',price:240},{name:'CRIMSON',color:'#a91635',price:300},
+ {name:'TOXIC',color:'#a6f12b',price:360},{name:'SUNSET',color:'#ff7a45',price:450}
 ];
 const premiumItems=[
  {id:'magmaskin',name:'MAGMA',type:'skin',color:'#ff3b18',desc:'Fiery premium character color'},
@@ -235,7 +237,7 @@ function triggerEruption(){
   eruption.particles.push({x:600+(Math.random()-.5)*20,y:145,vx:Math.cos(angle)*force,vy:Math.sin(angle)*force-1.5,size:3+Math.random()*7,life:65+Math.random()*45,max:110,hot:Math.random()});
  }
 }
-function end(){state='over';data.best=Math.max(data.best,Math.floor(score));data.totalRuns=(data.totalRuns||0)+1;data.totalScore=(data.totalScore||0)+Math.floor(score);data.totalCoinsEarned=(data.totalCoinsEarned||0)+runCoins;data.coins+=runCoins;recordLeaderboard();updateDaily('runs',1);updateDaily('score',Math.floor(score));save();$('result').textContent=`Score: ${Math.floor(score)} • Coins collected: ${runCoins}${unlockedRewardsThisRun.length?' • UNLOCKED: '+unlockedRewardsThisRun.join(', ')+'!':''}`;$('over').classList.remove('hidden');beep(150,.25)}
+function end(){state='over';data.best=Math.max(data.best,Math.floor(score));data.totalRuns=(data.totalRuns||0)+1;data.totalScore=(data.totalScore||0)+Math.floor(score);data.totalCoinsEarned=(data.totalCoinsEarned||0)+runCoins;data.coins+=runCoins;recordLeaderboard();const dailyAward=recordDailyLeaderboard();updateDaily('runs',1);updateDaily('score',Math.floor(score));save();$('result').textContent=`Score: ${Math.floor(score)} • Coins collected: ${runCoins}${dailyAward.prize?' • DAILY PLACE '+dailyAward.place+': +'+dailyAward.prize+' COINS':''}${unlockedRewardsThisRun.length?' • UNLOCKED: '+unlockedRewardsThisRun.join(', ')+'!':''}`;$('over').classList.remove('hidden');beep(150,.25)}
 function rectHit(a,b){return a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y}
 function selectedColor(){
  const equipped=data.equipped&&data.equipped.skin;
@@ -251,6 +253,20 @@ function drawPlayer(){
  const bounce=running&&grounded?Math.max(0,Math.cos(phase*2))*1.8:0;
  const top=y+bounce,skin='#c88d6c';
  ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
+ // Equipped vinyl: visible glowing streaks behind the runner.
+ const trailItem=premiumItems.find(item=>item.id===data.equipped.trail);
+ if(trailItem){
+  ctx.save();ctx.globalCompositeOperation='lighter';
+  for(let k=0;k<5;k++){const yy=top+27+k*7+Math.sin(frame*.22+k)*2;ctx.globalAlpha=.22+(k%2)*.12;ctx.strokeStyle=trailItem.color;ctx.lineWidth=2+(k%2);ctx.shadowColor=trailItem.color;ctx.shadowBlur=12;ctx.beginPath();ctx.moveTo(x-5-k*2,yy);ctx.bezierCurveTo(x-18-k*5,yy-4,x-27-k*7,yy+4,x-39-k*8,yy+Math.sin(frame*.16+k)*5);ctx.stroke()}
+  ctx.restore();
+ }
+ // Equipped wings: two feathered wings drawn behind the body.
+ const wingItem=premiumItems.find(item=>item.id===data.equipped.wings);
+ if(wingItem){
+  ctx.save();ctx.translate(x+20,top+31);ctx.globalAlpha=.96;ctx.fillStyle=wingItem.color;ctx.strokeStyle='#fff9';ctx.lineWidth=1.5;
+  for(const side of [-1,1]){ctx.save();ctx.scale(side,1);ctx.beginPath();ctx.moveTo(-2,0);ctx.quadraticCurveTo(-19,-21,-31,-17);ctx.quadraticCurveTo(-27,-7,-17,2);ctx.quadraticCurveTo(-28,0,-27,9);ctx.quadraticCurveTo(-12,12,-2,5);ctx.closePath();ctx.shadowColor=wingItem.color;ctx.shadowBlur=13;ctx.fill();ctx.stroke();for(let f=0;f<3;f++){ctx.beginPath();ctx.moveTo(-4,2+f*2);ctx.quadraticCurveTo(-16-f*2,-8+f*4,-25+f*2,-13+f*5);ctx.stroke()}ctx.restore()}
+  ctx.restore();
+ }
  ctx.save();ctx.globalAlpha=.28;ctx.fillStyle='#05070b';ctx.beginPath();ctx.ellipse(x+20,ground+3,25,5,0,0,Math.PI*2);ctx.fill();ctx.restore();
  // Natural side-view gait: knees and ankles swing together; lifted feet fold back.
  function leg(offset,front){
@@ -414,7 +430,21 @@ function draw(){
 let spawn=430,coinSpawn=650,last=0;
 function updatePowerHUD(){const n=[['magnet','🧲 MAGNET'],['shield','🛡 SHIELD'],['boost','⚡ BOOST'],['double','×2 COINS']];$('powerHud').innerHTML=n.filter(x=>powerEffects[x[0]]>0).map(x=>'<span class="power-chip">'+x[1]+' '+Math.ceil(powerEffects[x[0]]/60)+'s</span>').join('')}
 function recordLeaderboard(){const u=tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user,name=(data.nickname||(u&&u.username?'@'+u.username:u&&u.first_name)||'PLAYER').slice(0,18);data.leaderboard=Array.isArray(data.leaderboard)?data.leaderboard:[];const e=data.leaderboard.find(x=>x.name===name);if(e)e.score=Math.max(e.score,Math.floor(score));else data.leaderboard.push({name,score:Math.floor(score)});data.leaderboard.sort((a,b)=>b.score-a.score);data.leaderboard=data.leaderboard.slice(0,3)}
-function openLeaderboard(){$('menu').classList.add('hidden');$('over').classList.add('hidden');$('profilePanel').classList.remove('show');$('shop').classList.remove('show');$('leaderboardPanel').classList.add('show');const b=Array.isArray(data.leaderboard)?data.leaderboard:[],r=$('podium');r.innerHTML='';[{n:2,c:'second',m:'🥈'},{n:1,c:'first',m:'🥇'},{n:3,c:'third',m:'🥉'}].forEach(p=>{const e=b[p.n-1],d=document.createElement('div');d.className='podium-card '+p.c;d.innerHTML='<div class="podium-rank">'+p.m+'</div><div class="podium-name">'+(e?e.name:'—')+'</div><div class="podium-score">'+(e?e.score+' pts':'NO SCORE')+'</div><small>'+p.n+' PLACE</small>';r.appendChild(d)})}
+function recordDailyLeaderboard(){
+ const u=tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user;
+ const name=(data.nickname||(u&&u.username?'@'+u.username:u&&u.first_name)||'PLAYER').slice(0,18);
+ const day=todayKey();
+ if(!data.dailyBoard||data.dailyBoard.date!==day)data.dailyBoard={date:day,entries:[],claimed:false,prize:0};
+ const board=data.dailyBoard;board.entries=Array.isArray(board.entries)?board.entries:[];
+ const entry=board.entries.find(x=>x.name===name);
+ if(entry)entry.score=Math.max(entry.score,Math.floor(score));else board.entries.push({name,score:Math.floor(score)});
+ board.entries.sort((a,b)=>b.score-a.score);board.entries=board.entries.slice(0,3);
+ const place=board.entries.findIndex(x=>x.name===name)+1;
+ const prizes={1:150,2:100,3:50};
+ if(place>0&&!board.claimed&&prizes[place]){board.claimed=true;board.prize=prizes[place];data.coins+=board.prize;}
+ return {place,prize:board.prize||0};
+}
+function openLeaderboard(){$('menu').classList.add('hidden');$('over').classList.add('hidden');$('profilePanel').classList.remove('show');$('shop').classList.remove('show');$('leaderboardPanel').classList.add('show');const board=data.dailyBoard&&data.dailyBoard.date===todayKey()?data.dailyBoard.entries:[],r=$('podium');r.innerHTML='';[{n:2,c:'second',m:'🥈',prize:100},{n:1,c:'first',m:'🥇',prize:150},{n:3,c:'third',m:'🥉',prize:50}].forEach(p=>{const e=board[p.n-1],d=document.createElement('div');d.className='podium-card '+p.c;d.innerHTML='<div class="podium-rank">'+p.m+'</div><div class="podium-name">'+(e?e.name:'—')+'</div><div class="podium-score">'+(e?e.score+' pts':'NO SCORE')+'</div><small>'+p.n+' PLACE • '+p.prize+' 🪙</small>';r.appendChild(d)});$('leaderboardPanel').querySelector('.leader-note').textContent='DAILY TOP 3 • REWARDS: 150 / 100 / 50 COINS • THIS DEVICE'}
 function collectPower(p){powerEffects[p.type]=p.type==='shield'?1:p.type==='boost'?360:600;updatePowerHUD();beep(780,.12)}
 
 function tick(t){let dt=Math.min((t-last)/16.67||1,2);last=t;if(state==='game'){frame+=dt;score+=dt/6;let points=Math.floor(score);Object.keys(powerEffects).forEach(k=>{if(powerEffects[k]>0)powerEffects[k]=Math.max(0,powerEffects[k]-dt)});if(weatherFlash>0)weatherFlash=Math.max(0,weatherFlash-dt);if(Math.floor(frame/900)%3===2&&Math.random()<.003)weatherFlash=5;powerSpawn-=speed*dt;if(powerSpawn<=0){const ts=['magnet','shield','double'],type=ts[Math.floor(Math.random()*ts.length)];powerups.push({x:W+25,y:ground-(95+Math.random()*80),type,color:type==='magnet'?'#54d8ff':type==='shield'?'#71e6a0':'#ffe16b'});powerSpawn=850+Math.random()*650}if(points>=nextEruptionScore){triggerEruption();nextEruptionScore+=500}scoreRewards.forEach(reward=>{if(points>=reward.score&&!data.premiumOwned.includes(reward.id)){data.premiumOwned.push(reward.id);const item=premiumItems.find(x=>x.id===reward.id);if(item)unlockedRewardsThisRun.push(item.name);save()}});speed=Math.min(17,7+Math.floor(points/100));if(eruption.age<115){eruption.age+=dt;eruption.particles.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=.105*dt;p.vx*=.994;p.life-=dt})}player.vy+=.85*dt;player.y+=player.vy*dt;spawn-=speed*dt;coinSpawn-=speed*dt;
