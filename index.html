@@ -336,7 +336,7 @@ function draw(){
 }
 let spawn=430,coinSpawn=650,last=0;
 function tick(t){let dt=Math.min((t-last)/16.67||1,2);last=t;if(state==='game){frame+=dt;score+=dt/6;let points=Math.floor(score);if(points>=nextEruptionScore){triggerEruption();nextEruptionScore+=500}scoreRewards.forEach(reward=>{if(points>=reward.score&&!data.premiumOwned.includes(reward.id)){data.premiumOwned.push(reward.id);const item=premiumItems.find(x=>x.id===reward.id);if(item)unlockedRewardsThisRun.push(item.name);save()}});speed=Math.min(17,7+Math.floor(points/100));if(eruption.age<115){eruption.age+=dt;eruption.particles.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=.105*dt;p.vx*=.994;p.life-=dt})}player.vy+=.85*dt;player.y+=player.vy*dt;spawn-=speed*dt;coinSpawn-=speed*dt;
- if(spawn<=0){let w=65+Math.random()*60;pits.push({x:W+20,w});spawn=w+190+Math.random()*230}
+ if(spawn<=0){let w=65+Math.random()*60;pits.push({x:W+20,w});const randomGap=240+Math.random()*190;spawn=w+randomGap}
  if(coinSpawn<=0){money.push({x:W+20,y:ground-(85+Math.random()*70),r:11});coinSpawn=500+Math.random()*350}
  pits.forEach(p=>p.x-=speed*dt);pits=pits.filter(p=>p.x+p.w>0);money.forEach(m=>m.x-=speed*dt);money=money.filter(m=>m.x>-20);
  money=money.filter(m=>{if(rectHit({x:player.x,y:player.y,w:player.w,h:player.h},{x:m.x-10,y:m.y-10,w:20,h:20})){runCoins++;beep(950,.06);return false}return true});
