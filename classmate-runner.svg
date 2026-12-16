@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 300">
+<defs>
+ <linearGradient id="coat" x2="1" y2="1"><stop stop-color="#46536b"/><stop offset=".35" stop-color="#17243a"/><stop offset="1" stop-color="#080f1e"/></linearGradient>
+ <linearGradient id="pants" x2="1" y2="1"><stop stop-color="#353744"/><stop offset="1" stop-color="#10121b"/></linearGradient>
+ <linearGradient id="skin" x2="0" y2="1"><stop stop-color="#f0c2a2"/><stop offset="1" stop-color="#b9785e"/></linearGradient>
+</defs>
+<!-- back leg -->
+<path d="M102 190 Q82 207 62 229 L35 250 Q26 258 31 269 L48 279 Q62 283 73 272 L112 242 Q130 226 137 208Z" fill="url(#pants)" stroke="#090d16" stroke-width="4"/>
+<path d="M36 251 Q19 253 13 269 Q8 281 20 286 L49 284 Q61 278 54 267Z" fill="#10131b" stroke="#080b12" stroke-width="4"/>
+<path d="M18 278 L48 278" stroke="#687080" stroke-width="3"/>
+<!-- front leg -->
+<path d="M119 184 Q145 197 152 225 L178 264 Q184 276 174 286 L153 292 Q139 292 134 280 L103 236 Q89 218 91 198Z" fill="url(#pants)" stroke="#090d16" stroke-width="4"/>
+<path d="M151 272 Q172 268 191 282 Q202 290 193 299 L157 299 Q143 295 145 284Z" fill="#10131b" stroke="#080b12" stroke-width="4"/>
+<path d="M157 289 L193 290" stroke="#687080" stroke-width="3"/>
+<!-- neck -->
+<path d="M91 66 L124 65 L128 91 L96 96Z" fill="url(#skin)"/>
+<!-- face -->
+<path d="M78 27 Q81 5 108 7 Q139 9 142 37 L137 69 Q129 88 108 87 Q84 83 78 60Z" fill="url(#skin)" stroke="#6f473c" stroke-width="2"/>
+<!-- hair -->
+<path d="M77 46 Q69 27 83 14 Q95 -1 119 5 Q142 8 146 28 L139 44 Q129 33 117 30 Q99 39 80 37Z" fill="#17151a"/>
+<path d="M83 19 Q102 2 127 15" fill="none" stroke="#40323a" stroke-width="5" stroke-linecap="round"/>
+<!-- brows eyes -->
+<path d="M88 43 Q97 38 104 43 M119 42 Q128 38 135 43" fill="none" stroke="#34252a" stroke-width="3" stroke-linecap="round"/>
+<ellipse cx="98" cy="49" rx="3.2" ry="4" fill="#17151a"/><ellipse cx="126" cy="49" rx="3.2" ry="4" fill="#17151a"/>
+<path d="M111 49 L107 61 L114 63" fill="none" stroke="#a96855" stroke-width="2" stroke-linecap="round"/>
+<path d="M101 72 Q113 77 124 70" fill="none" stroke="#824d48" stroke-width="2.5" stroke-linecap="round"/>
+<!-- arms -->
+<path d="M82 103 Q63 109 53 132 L39 165 Q34 178 45 185 Q56 189 63 176 L84 143 L99 126Z" fill="url(#coat)" stroke="#090f1b" stroke-width="4"/>
+<path d="M42 169 Q30 177 32 192 Q35 204 47 204 Q60 199 58 185 L55 174Z" fill="url(#skin)" stroke="#855745" stroke-width="2"/>
+<path d="M133 102 Q151 103 163 124 L178 146 Q187 160 175 169 Q163 176 154 163 L133 139 L120 122Z" fill="url(#coat)" stroke="#090f1b" stroke-width="4"/>
+<path d="M169 151 Q180 143 190 151 Q200 161 191 173 L179 181 Q166 179 164 168Z" fill="url(#skin)" stroke="#855745" stroke-width="2"/>
+<!-- torso jacket -->
+<path d="M87 88 Q106 80 132 90 L151 110 L142 192 Q119 207 82 190 L75 119Z" fill="url(#coat)" stroke="#080e1a" stroke-width="5"/>
+<path d="M105 91 L119 92 L130 193 L105 198 L96 116Z" fill="#101a2c" stroke="#536078" stroke-width="2"/>
+<path d="M94 96 L104 107 L98 120 L87 109Z" fill="#e1e7f0"/>
+<path d="M119 96 L130 105 L121 119 L112 108Z" fill="#e1e7f0"/>
+<path d="M131 122 L146 126 L141 150 L127 147Z" fill="#111827" stroke="#687286" stroke-width="2"/>
+<path d="M132 128 L144 130" stroke="#bd7549" stroke-width="5"/>
+<path d="M91 140 L139 148 M88 162 L140 169" stroke="#344158" stroke-width="2" opacity=".8"/>
+<circle cx="119" cy="132" r="2.5" fill="#d6dbe5"/><circle cx="121" cy="157" r="2.5" fill="#d6dbe5"/>
+<!-- waist and legs -->
+<path d="M82 185 Q112 197 143 186 L149 207 Q135 224 109 219 Q85 215 78 204Z" fill="#111827" stroke="#080d17" stroke-width="4"/>
+<path d="M87 207 Q107 216 129 210 L145 235 Q137 251 120 248 L98 230 L77 246 Q66 246 61 236 L74 213Z" fill="url(#pants)" stroke="#090d16" stroke-width="4"/>
+<!-- jacket quilting -->
+<path d="M83 121 Q105 130 143 120 M80 137 Q108 147 144 137 M80 154 Q108 164 142 154 M82 172 Q108 182 140 170" fill="none" stroke="#526078" stroke-width="2" opacity=".5"/>
+</svg>
