@@ -91,7 +91,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
 (()=>{
 const c=document.getElementById('game'),ctx=c.getContext('2d'),W=c.width,H=c.height,ground=H*.80;
 const $=id=>document.getElementById(id);
-const runnerSprite=new Image();runnerSprite.src='classmate-runner.webp';
+const runnerSprite=new Image();runnerSprite.src='classmate-runner.svg?v=2';
 const API_BASE='https://integer-nutrition-pasta-declined.trycloudflare.com';
 const tg=window.Telegram&&window.Telegram.WebApp;
 const initData=tg?tg.initData:'';
@@ -155,7 +155,7 @@ function drawPlayer(){
  if(trail&&state==='game'){ctx.save();ctx.globalAlpha=.42;ctx.fillStyle=trail.color;ctx.shadowColor=trail.color;ctx.shadowBlur=15;ctx.beginPath();ctx.ellipse(x-13,y+44,20,5,0,0,Math.PI*2);ctx.fill();ctx.restore()}
  if(wing){ctx.save();ctx.fillStyle=wing.color;ctx.strokeStyle=wing.color;ctx.lineWidth=2;ctx.shadowColor=wing.color;ctx.shadowBlur=8;ctx.beginPath();ctx.moveTo(x+13,y+29);ctx.quadraticCurveTo(x-20,y+4,x-13,y+39);ctx.quadraticCurveTo(x-1,y+47,x+14,y+42);ctx.moveTo(x+25,y+29);ctx.quadraticCurveTo(x+58,y+4,x+51,y+39);ctx.quadraticCurveTo(x+39,y+47,x+24,y+42);ctx.fill();ctx.restore()}
  // Custom classmate runner sprite
- if(runnerSprite.complete&&runnerSprite.naturalWidth){ctx.save();ctx.shadowColor=selectedColor();ctx.shadowBlur=8;ctx.drawImage(runnerSprite,x-25,y-44,88,114);ctx.restore();return;}
+ if(runnerSprite.complete&&runnerSprite.naturalWidth){ctx.save();ctx.shadowColor=selectedColor();ctx.shadowBlur=8;ctx.drawImage(runnerSprite,x-16,y-24,70,93);ctx.restore();return;}
  // Head and neck
  ctx.save();ctx.fillStyle='#c88d6c';ctx.beginPath();ctx.arc(x+19,y+10,9,0,Math.PI*2);ctx.fill();
  ctx.fillStyle='#20212b';ctx.beginPath();ctx.arc(x+19,y+4,8,Math.PI,Math.PI*2);ctx.fill();
