@@ -32,6 +32,29 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .sound{background:#20283a;border:1px solid #ffffff25;padding:8px 12px}
 .shop{position:absolute;inset:0;background:#090d17f7;backdrop-filter:blur(12px);display:none;padding:14px;overflow:auto}
 .shop.show{display:block}
+
+.profile-panel{position:absolute;inset:0;z-index:5;display:none;padding:16px;background:#090d17f7;backdrop-filter:blur(12px);overflow:auto}
+.profile-panel.show{display:block}
+.panel-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+.panel-head h2{margin:0;color:#ffd36a}
+.profile-hero{padding:16px;border-radius:16px;background:linear-gradient(135deg,#292236,#141b2b);border:1px solid #ff8b3b55;text-align:center;margin-bottom:12px}
+.avatar{width:62px;height:62px;border-radius:50%;display:grid;place-items:center;margin:0 auto 8px;background:linear-gradient(135deg,#ffad43,#e53d1e);font-size:28px;font-weight:950}
+.profile-name{font-size:19px;font-weight:900}
+.profile-sub{font-size:11px;color:#aeb6c8;margin-top:4px}
+.profile-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+.profile-stat,.mission{background:#171e2d;border:1px solid #ffffff18;border-radius:13px;padding:12px}
+.profile-stat small{display:block;color:#aeb6c8;font-size:10px;letter-spacing:1px}
+.profile-stat b{font-size:19px}
+.mission-list{display:grid;gap:9px}
+.mission-top{display:flex;justify-content:space-between;gap:8px;font-size:12px;font-weight:800}
+.mission-desc{font-size:11px;color:#aeb6c8;margin:5px 0 9px}
+.progress-track{height:7px;border-radius:10px;background:#30384b;overflow:hidden}
+.progress-fill{height:100%;background:linear-gradient(90deg,#ffb347,#f0441d);border-radius:10px}
+.mission-foot{display:flex;justify-content:space-between;font-size:10px;color:#c2c9d6;margin-top:7px}
+.profile-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.profile-actions button{flex:1}
+@media(max-width:430px){.profile-panel{padding:10px}.profile-stat{padding:9px}}
+
 .shopbar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
 .shop h2{text-align:center;color:#ffd36a;margin:8px 0;text-shadow:0 0 18px #ff9b3155}
 .tabs{display:flex;gap:7px;margin:8px 0 12px}
@@ -65,8 +88,30 @@ button:disabled{opacity:.55;cursor:not-allowed}
 </section>
 <div class="stage">
   <canvas id="game" width="900" height="506" aria-label="Lava Runner game"></canvas>
-  <div class="overlay" id="menu"><h1>LAVA RUNNER</h1><p>Jump over lava. Collect coins. Beat your record.</p><div class="actions"><button id="play">PLAY</button><button class="secondary" id="openShop">SHOP</button></div></div>
+  <div class="overlay" id="menu"><h1>LAVA RUNNER</h1><p>Jump over lava. Collect coins. Beat your record.</p><div class="actions"><button id="play">PLAY</button><button class="secondary" id="openShop">SHOP</button><button class="secondary" id="openProfile">PROFILE</button></div></div>
   <div class="overlay hidden" id="over"><h1>GAME OVER</h1><p id="result">Score: 0</p><div class="actions"><button id="retry">TRY AGAIN</button><button class="secondary" id="toMenu">MENU</button></div></div>
+  <div class="profile-panel" id="profilePanel">
+    <div class="panel-head"><h2 id="panelTitle">PLAYER PROFILE</h2><button class="secondary" id="closeProfile">CLOSE</button></div>
+    <div id="profileView">
+      <div class="profile-hero"><div class="avatar" id="profileAvatar">L</div><div class="profile-name" id="profileName">PLAYER</div><div class="profile-sub" id="profileTelegram">LOCAL PLAYER</div><div class="profile-sub" id="profileLevel">LEVEL 1</div></div>
+      <div class="profile-stats">
+        <div class="profile-stat"><small>BEST SCORE</small><b id="profileBest">0</b></div>
+        <div class="profile-stat"><small>TOTAL RUNS</small><b id="profileRuns">0</b></div>
+        <div class="profile-stat"><small>COINS EARNED</small><b id="profileEarned">0</b></div>
+        <div class="profile-stat"><small>TOTAL SCORE</small><b id="profileTotalScore">0</b></div>
+      </div>
+      <div class="profile-actions"><button class="secondary" id="editNickname">CHANGE NICKNAME</button><button id="showMissions">DAILY MISSIONS</button></div>
+    </div>
+    <div id="missionsView" style="display:none">
+      <div class="profile-sub" style="margin:0 0 10px">Complete today's tasks to earn coins. Progress resets each new day.</div>
+      <div class="mission-list" id="missionList"></div>
+      <div class="profile-actions"><button class="secondary" id="backProfile">BACK TO PROFILE</button></div>
+    </div>
+    <div id="nicknameEditor" style="display:none;margin-top:12px">
+      <input id="nicknameInput" maxlength="18" placeholder="Enter nickname" style="width:100%;padding:12px;border-radius:9px;border:1px solid #3b465f;background:#0b0d14;color:white">
+      <div class="profile-actions"><button id="saveNickname">SAVE</button><button class="secondary" id="cancelNickname">CANCEL</button></div>
+    </div>
+  </div>
   <div class="shop" id="shop">
     <div class="shopbar"><b>YOUR COINS: <span id="shopCoins">0</span></b><button class="secondary" id="closeShop">CLOSE</button></div>
     <h2>ITEM SHOP</h2>
@@ -145,8 +190,33 @@ const scoreRewards=[
  {id:'lavatrail',score:8000}
 ];
 const rewardFor=id=>scoreRewards.find(x=>x.id===id);
-let data={coins:0,best:0,owned:[0],selected:0,premiumOwned:[],equipped:{skin:null,wings:null,trail:null}};
+let data={coins:0,best:0,owned:[0],selected:0,premiumOwned:[],equipped:{skin:null,wings:null,trail:null},nickname:'',totalRuns:0,totalScore:0,totalCoinsEarned:0,daily:null};
 try{const old=JSON.parse(localStorage.getItem('lavaRunnerSave')||'{}');data={...data,...old};data.owned=Array.isArray(data.owned)?data.owned:[0];data.premiumOwned=Array.isArray(data.premiumOwned)?data.premiumOwned:[];data.equipped={skin:null,wings:null,trail:null,...(data.equipped||{})}}catch(e){}
+
+const todayKey=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const dailyDefinitions=[
+ {id:'runs',title:'WARM UP',desc:'Complete 2 runs',target:2,reward:25,unit:'runs'},
+ {id:'coins',title:'COIN HUNTER',desc:'Collect 15 coins',target:15,reward:40,unit:'coins'},
+ {id:'score',title:'VOLCANO CHALLENGE',desc:'Reach 300 points in one run',target:300,reward:60,unit:'points'}
+];
+function ensureDaily(){
+ const day=todayKey();
+ if(!data.daily||data.daily.date!==day)data.daily={date:day,progress:{runs:0,coins:0,score:0},claimed:[]};
+ data.daily.progress=data.daily.progress||{runs:0,coins:0,score:0};
+ data.daily.claimed=Array.isArray(data.daily.claimed)?data.daily.claimed:[];
+}
+function updateDaily(id,value){
+ ensureDaily();
+ if(id==='score')data.daily.progress.score=Math.max(data.daily.progress.score||0,value);
+ else data.daily.progress[id]=(data.daily.progress[id]||0)+value;
+ dailyDefinitions.forEach(m=>{
+  if(!data.daily.claimed.includes(m.id)&&(data.daily.progress[m.id]||0)>=m.target){
+   data.daily.claimed.push(m.id);data.coins+=m.reward;
+  }
+ });
+ save();
+}
+
 const save=()=>{try{localStorage.setItem('lavaRunnerSave',JSON.stringify(data))}catch(e){};updateHUD()};
 function updateHUD(){$('coins').textContent=data.coins;$('best').textContent=data.best;$('shopCoins').textContent=data.coins}
 let state='menu',score=0,runCoins=0,speed=7,frame=0,unlockedRewardsThisRun=[],nextEruptionScore=500,eruption={age:999,particles:[]},player={x:115,y:ground-66,w:38,h:66,vy:0},pits=[],money=[],soundOn=false,audio;
@@ -154,7 +224,7 @@ const classmateRunSprite=new Image();
 classmateRunSprite.src='classmate-run-cycle.webp?v=3';
 
 function beep(freq=600,dur=.08){if(!soundOn)return;try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();let o=audio.createOscillator(),g=audio.createGain();o.frequency.value=freq;o.connect(g);g.connect(audio.destination);g.gain.value=.045;o.start();o.stop(audio.currentTime+dur)}catch(e){}}
-function start(){state='game';score=0;runCoins=0;speed=7;frame=0;unlockedRewardsThisRun=[];nextEruptionScore=500;eruption={age:999,particles:[]};player.y=ground-player.h;player.vy=0;pits=[];money=[];$('menu').classList.add('hidden');$('over').classList.add('hidden');$('shop').classList.remove('show');updateHUD()}
+function start(){ensureDaily();state='game';score=0;runCoins=0;speed=7;frame=0;unlockedRewardsThisRun=[];nextEruptionScore=500;eruption={age:999,particles:[]};player.y=ground-player.h;player.vy=0;pits=[];money=[];$('menu').classList.add('hidden');$('over').classList.add('hidden');$('shop').classList.remove('show');updateHUD()}
 function jump(){if(state==='game'&&player.y+player.h>=ground-1){player.vy=-17;beep(520)}}
 function triggerEruption(){
  eruption.age=0;eruption.particles=[];
@@ -164,7 +234,7 @@ function triggerEruption(){
   eruption.particles.push({x:600+(Math.random()-.5)*20,y:145,vx:Math.cos(angle)*force,vy:Math.sin(angle)*force-1.5,size:3+Math.random()*7,life:65+Math.random()*45,max:110,hot:Math.random()});
  }
 }
-function end(){state='over';data.best=Math.max(data.best,Math.floor(score));data.coins+=runCoins;save();$('result').textContent=`Score: ${Math.floor(score)} • Coins collected: ${runCoins}${unlockedRewardsThisRun.length?' • UNLOCKED: '+unlockedRewardsThisRun.join(', ')+'!':''}`;$('over').classList.remove('hidden');beep(150,.25)}
+function end(){state='over';data.best=Math.max(data.best,Math.floor(score));data.totalRuns=(data.totalRuns||0)+1;data.totalScore=(data.totalScore||0)+Math.floor(score);data.totalCoinsEarned=(data.totalCoinsEarned||0)+runCoins;data.coins+=runCoins;updateDaily('runs',1);updateDaily('score',Math.floor(score));save();$('result').textContent=`Score: ${Math.floor(score)} • Coins collected: ${runCoins}${unlockedRewardsThisRun.length?' • UNLOCKED: '+unlockedRewardsThisRun.join(', ')+'!':''}`;$('over').classList.remove('hidden');beep(150,.25)}
 function rectHit(a,b){return a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y}
 function selectedColor(){
  const equipped=data.equipped&&data.equipped.skin;
@@ -339,7 +409,7 @@ function tick(t){let dt=Math.min((t-last)/16.67||1,2);last=t;if(state==='game'){
  if(spawn<=0){let w=65+Math.random()*60;pits.push({x:W+20,w});const randomGap=240+Math.random()*190;spawn=w+randomGap}
  if(coinSpawn<=0){money.push({x:W+20,y:ground-(85+Math.random()*70),r:11});coinSpawn=500+Math.random()*350}
  pits.forEach(p=>p.x-=speed*dt);pits=pits.filter(p=>p.x+p.w>0);money.forEach(m=>m.x-=speed*dt);money=money.filter(m=>m.x>-20);
- money=money.filter(m=>{if(rectHit({x:player.x,y:player.y,w:player.w,h:player.h},{x:m.x-10,y:m.y-10,w:20,h:20})){runCoins++;beep(950,.06);return false}return true});
+ money=money.filter(m=>{if(rectHit({x:player.x,y:player.y,w:player.w,h:player.h},{x:m.x-10,y:m.y-10,w:20,h:20})){runCoins++;updateDaily('coins',1);beep(950,.06);return false}return true});
  let overPit=pits.some(p=>player.x+player.w>p.x&&player.x<p.x+p.w);if(player.y+player.h>=ground){if(overPit){end()}else{player.y=ground-player.h;player.vy=0}}
  $('score').textContent=Math.floor(score);$('coins').textContent=data.coins+runCoins;
  }try{draw()}catch(err){console.error('LAVA RUNNER render error:',err)}requestAnimationFrame(tick)}
@@ -357,6 +427,35 @@ function renderShop(){
  root.querySelectorAll('[data-premium]').forEach(btn=>btn.onclick=()=>{let item=premiumItems.find(v=>v.id===btn.dataset.premium);if(!item||!data.premiumOwned.includes(item.id))return;data.equipped[item.type]=item.id;save();renderShop()});
 }
 function openShop(){state='menu';$('menu').classList.add('hidden');$('over').classList.add('hidden');$('shop').classList.add('show');shopMode='coins';$('coinsTab').classList.add('active');$('premiumTab').classList.remove('active');renderShop()}
+
+function openProfile(view='profile'){
+ ensureDaily();$('menu').classList.add('hidden');$('over').classList.add('hidden');$('shop').classList.remove('show');$('profilePanel').classList.add('show');
+ $('profileView').style.display=view==='profile'?'block':'none';$('missionsView').style.display=view==='missions'?'block':'none';$('nicknameEditor').style.display='none';
+ if(view==='profile')renderProfile();else renderMissions();
+}
+function renderProfile(){
+ const tgUser=tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user;
+ const fallback='PLAYER';
+ const name=(data.nickname|| (tgUser&&([tgUser.first_name,tgUser.last_name].filter(Boolean).join(' '))) || (tgUser&&tgUser.username) || fallback).slice(0,18);
+ $('profileName').textContent=name;$('profileAvatar').textContent=(name[0]||'L').toUpperCase();
+ $('profileTelegram').textContent=tgUser?(tgUser.username?'@'+tgUser.username:'TELEGRAM PLAYER'):'LOCAL PLAYER';
+ const level=Math.floor((data.totalScore||0)/1000)+1;
+ $('profileLevel').textContent='LEVEL '+level;
+ $('profileBest').textContent=data.best||0;$('profileRuns').textContent=data.totalRuns||0;$('profileEarned').textContent=data.totalCoinsEarned||0;$('profileTotalScore').textContent=data.totalScore||0;
+}
+function renderMissions(){
+ ensureDaily();const root=$('missionList');root.innerHTML='';
+ dailyDefinitions.forEach(m=>{
+  const progress=Math.min(m.target,data.daily.progress[m.id]||0),claimed=data.daily.claimed.includes(m.id),pct=Math.round(progress/m.target*100);
+  const el=document.createElement('div');el.className='mission';
+  el.innerHTML='<div class="mission-top"><span>'+m.title+'</span><span>'+(claimed?'✓ CLAIMED':'🪙 '+m.reward)+'</span></div><div class="mission-desc">'+m.desc+'</div><div class="progress-track"><div class="progress-fill" style="width:'+pct+'%"></div></div><div class="mission-foot"><span>'+progress+' / '+m.target+' '+m.unit+'</span><span>'+(claimed?'COMPLETED':pct+'%')+'</span></div>';
+  root.appendChild(el);
+ });
+}
+function openNicknameEditor(){
+ $('nicknameEditor').style.display='block';$('nicknameInput').value=data.nickname||'';$('nicknameInput').focus();
+}
+
 // Bind controls directly. Pointer-up supports mobile WebViews; click remains for keyboard/accessibility.
 function bindControl(id,action){
  const el=$(id);if(!el)return;
@@ -368,6 +467,13 @@ bindControl('play',start);
 bindControl('retry',start);
 bindControl('toMenu',()=>{$('over').classList.add('hidden');$('menu').classList.remove('hidden');state='menu'});
 bindControl('openShop',openShop);
+bindControl('openProfile',()=>openProfile('profile'));
+bindControl('closeProfile',()=>{$('profilePanel').classList.remove('show');$('menu').classList.remove('hidden')});
+bindControl('showMissions',()=>openProfile('missions'));
+bindControl('backProfile',()=>openProfile('profile'));
+bindControl('editNickname',openNicknameEditor);
+bindControl('cancelNickname',()=>{$('nicknameEditor').style.display='none'});
+bindControl('saveNickname',()=>{const v=$('nicknameInput').value.trim();if(!v)return;data.nickname=v.slice(0,18);save();$('nicknameEditor').style.display='none';renderProfile()});
 bindControl('closeShop',()=>{$('shop').classList.remove('show');$('menu').classList.remove('hidden')});
 bindControl('coinsTab',()=>{shopMode='coins';$('coinsTab').classList.add('active');$('premiumTab').classList.remove('active');renderShop()});
 bindControl('premiumTab',()=>{shopMode='premium';$('premiumTab').classList.add('active');$('coinsTab').classList.remove('active');renderShop()});
@@ -413,7 +519,7 @@ $('grantSkinButton').onclick=async()=>{
 };
 c.addEventListener('pointerdown',()=>{if(state==='game')jump()});
 window.addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='ArrowUp'){e.preventDefault();jump()}});
-updateHUD();requestAnimationFrame(tick);if(tg){tg.ready();tg.expand()}loadServerProfile();
+ensureDaily();updateHUD();requestAnimationFrame(tick);if(tg){tg.ready();tg.expand()}loadServerProfile();
 })();
 </script>
 </body>
