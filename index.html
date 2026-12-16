@@ -607,10 +607,7 @@ function draw(){
   }
   ctx.globalAlpha=1;
  }
- // Film vignette: darker edges focus attention on the runner and hazards.
- const vignette=ctx.createRadialGradient(W*.5,H*.47,H*.18,W*.5,H*.47,H*.72);
- vignette.addColorStop(0,'#02040a00');vignette.addColorStop(.68,'#02040a12');vignette.addColorStop(1,'#02040a9c');
- ctx.fillStyle=vignette;ctx.fillRect(0,0,W,H);
+ // Vignette disabled: keep all four screen edges evenly bright.
  // Fine cinematic grain is deterministic and inexpensive.
  ctx.globalAlpha=.055;ctx.fillStyle='#ffffff';
  for(let grain=0;grain<34;grain++){
