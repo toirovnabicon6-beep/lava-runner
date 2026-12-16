@@ -275,7 +275,7 @@ function tick(t){let dt=Math.min((t-last)/16.67||1,2);last=t;if(state==='game'){
  money=money.filter(m=>{if(rectHit({x:player.x,y:player.y,w:player.w,h:player.h},{x:m.x-10,y:m.y-10,w:20,h:20})){runCoins++;beep(950,.06);return false}return true});
  let overPit=pits.some(p=>player.x+player.w>p.x&&player.x<p.x+p.w);if(player.y+player.h>=ground){if(overPit){end()}else{player.y=ground-player.h;player.vy=0}}
  $('score').textContent=Math.floor(score);$('coins').textContent=data.coins+runCoins;
- }draw();requestAnimationFrame(tick)}
+ }try{draw()}catch(err){console.error('LAVA RUNNER render error:',err)}requestAnimationFrame(tick)}
 let shopMode='coins';
 function renderShop(){
  const root=$('skins');root.innerHTML='';
@@ -290,13 +290,22 @@ function renderShop(){
  root.querySelectorAll('[data-premium]').forEach(btn=>btn.onclick=()=>{let item=premiumItems.find(v=>v.id===btn.dataset.premium);if(!item||!data.premiumOwned.includes(item.id))return;data.equipped[item.type]=item.id;save();renderShop()});
 }
 function openShop(){state='menu';$('menu').classList.add('hidden');$('over').classList.add('hidden');$('shop').classList.add('show');shopMode='coins';$('coinsTab').classList.add('active');$('premiumTab').classList.remove('active');renderShop()}
-$('play').onclick=start;$('retry').onclick=start;
-$('toMenu').onclick=()=>{$('over').classList.add('hidden');$('menu').classList.remove('hidden');state='menu'};
-$('openShop').onclick=openShop;
-$('closeShop').onclick=()=>{$('shop').classList.remove('show');$('menu').classList.remove('hidden')};
-$('coinsTab').onclick=()=>{shopMode='coins';$('coinsTab').classList.add('active');$('premiumTab').classList.remove('active');renderShop()};
-$('premiumTab').onclick=()=>{shopMode='premium';$('premiumTab').classList.add('active');$('coinsTab').classList.remove('active');renderShop()};
-$('sound').onclick=()=>{soundOn=!soundOn;$('sound').textContent='SOUND: '+(soundOn?'ON':'OFF')};
+// One delegated click handler keeps every game control responsive on desktop and mobile.
+document.addEventListener('click',e=>{
+ const button=e.target.closest('button');if(!button)return;
+ switch(button.id){
+  case 'play':case 'retry':start();break;
+  case 'toMenu':$('over').classList.add('hidden');$('menu').classList.remove('hidden');state='menu';break;
+  case 'openShop':openShop();break;
+  case 'closeShop':$('shop').classList.remove('show');$('menu').classList.remove('hidden');break;
+  case 'coinsTab':shopMode='coins';$('coinsTab').classList.add('active');$('premiumTab').classList.remove('active');renderShop();break;
+  case 'premiumTab':shopMode='premium';$('premiumTab').classList.add('active');$('coinsTab').classList.remove('active');renderShop();break;
+  case 'sound':soundOn=!soundOn;$('sound').textContent='SOUND: '+(soundOn?'ON':'OFF');break;
+  case 'fullscreen':toggleFullscreen();break;
+ }
+});
+window.addEventListener('error',e=>{console.error('LAVA RUNNER:',e.message);const menu=$('menu');if(menu&&!menu.classList.contains('hidden')){const p=menu.querySelector('p');if(p)p.textContent='Game loading issue: '+e.message;}});
+
 async function toggleFullscreen(){
  const app=document.querySelector('.app');
  try{
@@ -311,7 +320,6 @@ async function toggleFullscreen(){
  $('fullscreen').textContent=active?'⛶ EXIT FULLSCREEN':'⛶ FULLSCREEN';
  if(tg&&active)tg.expand();
 }
-$('fullscreen').onclick=toggleFullscreen;
 document.addEventListener('fullscreenchange',()=>{$('fullscreen').textContent=document.fullscreenElement?'⛶ EXIT FULLSCREEN':'⛶ FULLSCREEN'});
 function fillGrantOptions(){
  const select=$('grantSkinId');
