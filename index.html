@@ -148,30 +148,35 @@ function start(){state='game';score=0;runCoins=0;speed=7;frame=0;player.y=ground
 function jump(){if(state==='game'&&player.y+player.h>=ground-1){player.vy=-17;beep(520)}}
 function end(){state='over';data.best=Math.max(data.best,Math.floor(score));data.coins+=runCoins;save();$('result').textContent=`Score: ${Math.floor(score)} • Coins collected: ${runCoins}`;$('over').classList.remove('hidden');beep(150,.25)}
 function rectHit(a,b){return a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y}
-function selectedColor(){const p=premiufunction drawPlayer(){
+function selectedColor(){
+ const equipped=data.equipped&&data.equipped.skin;
+ const premium=premiumItems.find(item=>item.id===equipped);
+ if(premium)return premium.color;
+ const regular=regularSkins[data.selected||0];
+ return regular?regular.color:'#2896ff';
+}
+function drawPlayer(){
  const running=state==='game';
- const x=player.x, y=player.y;
+ const x=player.x,y=player.y;
  const onGround=player.y+player.h>=ground-1;
  const frameIndex=running&&onGround?Math.floor(frame/5)%4:0;
  const wing=premiumItems.find(v=>v.id===data.equipped.wings);
  const trail=premiumItems.find(v=>v.id===data.equipped.trail);
- // Soft contact shadow
  ctx.save();ctx.globalAlpha=.38;ctx.fillStyle='#080910';
  ctx.beginPath();ctx.ellipse(x+20,ground+3,31,6,0,0,Math.PI*2);ctx.fill();ctx.restore();
- // Equipped cosmetics remain behind the classmate sprite
  if(trail&&running){ctx.save();ctx.globalAlpha=.48;ctx.fillStyle=trail.color;ctx.shadowColor=trail.color;ctx.shadowBlur=16;ctx.beginPath();ctx.ellipse(x-13,y+48,24,7,0,0,Math.PI*2);ctx.fill();ctx.restore()}
  if(wing){ctx.save();ctx.globalAlpha=.9;ctx.fillStyle=wing.color;ctx.strokeStyle=wing.color;ctx.lineWidth=2;ctx.shadowColor=wing.color;ctx.shadowBlur=9;ctx.beginPath();ctx.moveTo(x+12,y+27);ctx.quadraticCurveTo(x-17,y+3,x-12,y+42);ctx.quadraticCurveTo(x+1,y+48,x+15,y+42);ctx.moveTo(x+25,y+27);ctx.quadraticCurveTo(x+53,y+4,x+51,y+40);ctx.quadraticCurveTo(x+40,y+47,x+25,y+42);ctx.fill();ctx.restore()}
  if(classmateRunSprite.complete&&classmateRunSprite.naturalWidth>=384){
-   // Four hand-painted side-profile poses; face and movement point to the right.
-   const bob=running&&onGround?Math.max(0,Math.sin(frame*.25))*2:0;
-   ctx.save();
-   ctx.imageSmoothingEnabled=true;
-   ctx.imageSmoothingQuality='high';
-   ctx.drawImage(classmateRunSprite,frameIndex*96,0,96,144,x-25,y-72-bob,92,138);
-   ctx.restore();
+  const bob=running&&onGround?Math.max(0,Math.sin(frame*.25))*2:0;
+  ctx.save();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+  ctx.drawImage(classmateRunSprite,frameIndex*96,0,96,144,x-25,y-72-bob,92,138);
+  ctx.restore();
+ }else{
+  // Keep a visible fallback while the sprite image is loading.
+  ctx.save();ctx.fillStyle=selectedColor();ctx.beginPath();ctx.roundRect(x+7,y+17,25,30,6);ctx.fill();
+  ctx.fillStyle='#c88d6c';ctx.beginPath();ctx.arc(x+20,y+9,9,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#17151a';ctx.beginPath();ctx.arc(x+20,y+4,9,Math.PI,Math.PI*2);ctx.fill();ctx.restore();
  }
-}eginPath();ctx.moveTo(x+10,y+29+k*5);ctx.lineTo(x+17,y+31+k*5);ctx.stroke()}
- ctx.restore();
 }
 function draw(){
  ctx.clearRect(0,0,W,H);
