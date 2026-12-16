@@ -140,69 +140,37 @@ try{const old=JSON.parse(localStorage.getItem('lavaRunnerSave')||'{}');data={...
 const save=()=>{try{localStorage.setItem('lavaRunnerSave',JSON.stringify(data))}catch(e){};updateHUD()};
 function updateHUD(){$('coins').textContent=data.coins;$('best').textContent=data.best;$('shopCoins').textContent=data.coins}
 let state='menu',score=0,runCoins=0,speed=7,frame=0,player={x:115,y:ground-66,w:38,h:66,vy:0},pits=[],money=[],soundOn=false,audio;
+const classmateRunSprite=new Image();
+classmateRunSprite.src='classmate-run-cycle.webp?v=3';
+
 function beep(freq=600,dur=.08){if(!soundOn)return;try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();let o=audio.createOscillator(),g=audio.createGain();o.frequency.value=freq;o.connect(g);g.connect(audio.destination);g.gain.value=.045;o.start();o.stop(audio.currentTime+dur)}catch(e){}}
 function start(){state='game';score=0;runCoins=0;speed=7;frame=0;player.y=ground-player.h;player.vy=0;pits=[];money=[];$('menu').classList.add('hidden');$('over').classList.add('hidden');$('shop').classList.remove('show');updateHUD()}
 function jump(){if(state==='game'&&player.y+player.h>=ground-1){player.vy=-17;beep(520)}}
 function end(){state='over';data.best=Math.max(data.best,Math.floor(score));data.coins+=runCoins;save();$('result').textContent=`Score: ${Math.floor(score)} • Coins collected: ${runCoins}`;$('over').classList.remove('hidden');beep(150,.25)}
 function rectHit(a,b){return a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y}
-function selectedColor(){const p=premiumItems.find(x=>x.id===data.equipped.skin);return p?p.color:regularSkins[data.selected].color}
-function drawPlayer(){
+function selectedColor(){const p=premiufunction drawPlayer(){
  const running=state==='game';
- const phase=running?frame*.30:0;
- const swing=running?Math.sin(phase):0;
- const lift=running?Math.max(0,Math.cos(phase*2))*(player.y>=ground-player.h-1?2.2:0):0;
- const x=player.x, y=player.y-lift;
+ const x=player.x, y=player.y;
+ const onGround=player.y+player.h>=ground-1;
+ const frameIndex=running&&onGround?Math.floor(frame/5)%4:0;
  const wing=premiumItems.find(v=>v.id===data.equipped.wings);
  const trail=premiumItems.find(v=>v.id===data.equipped.trail);
- // Ground shadow
- ctx.save();ctx.globalAlpha=.34;ctx.fillStyle='#080910';
- ctx.beginPath();ctx.ellipse(x+19,ground+3,23,4.5,0,0,Math.PI*2);ctx.fill();ctx.restore();
- if(trail&&running){ctx.save();ctx.globalAlpha=.42;ctx.fillStyle=trail.color;ctx.shadowColor=trail.color;ctx.shadowBlur=15;ctx.beginPath();ctx.ellipse(x-10,y+45,19,5,0,0,Math.PI*2);ctx.fill();ctx.restore()}
- if(wing){ctx.save();ctx.fillStyle=wing.color;ctx.strokeStyle=wing.color;ctx.lineWidth=2;ctx.shadowColor=wing.color;ctx.shadowBlur=8;ctx.beginPath();ctx.moveTo(x+13,y+29);ctx.quadraticCurveTo(x-20,y+4,x-13,y+39);ctx.quadraticCurveTo(x-1,y+47,x+14,y+42);ctx.moveTo(x+25,y+29);ctx.quadraticCurveTo(x+58,y+4,x+51,y+39);ctx.quadraticCurveTo(x+39,y+47,x+24,y+42);ctx.fill();ctx.restore()}
- ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
- // Legs: articulated running cycle, alternating knees and feet
- const stride=running?swing:0;
- const hipY=y+44;
- const leg1=Math.sin(phase),leg2=Math.sin(phase+Math.PI);
- function drawLeg(hipX,offset,front){
-   const kneeX=hipX+Math.sin(offset)*8;
-   const kneeY=hipY+10-Math.max(0,Math.cos(offset))*3;
-   const footX=kneeX+Math.sin(offset+1.0)*10;
-   const footY=y+63-Math.max(0,Math.cos(offset+1.0))*8;
-   ctx.strokeStyle=front?'#252a36':'#171c29';ctx.lineWidth=7;
-   ctx.beginPath();ctx.moveTo(hipX,hipY);ctx.lineTo(kneeX,kneeY);ctx.lineTo(footX,footY);ctx.stroke();
-   ctx.strokeStyle='#111722';ctx.lineWidth=5;
-   ctx.beginPath();ctx.moveTo(footX-1,footY);ctx.lineTo(footX+(front?7:5),footY+1);ctx.stroke();
-   ctx.fillStyle='#aeb7c5';ctx.fillRect(footX+2,footY-1,4,1.5);
+ // Soft contact shadow
+ ctx.save();ctx.globalAlpha=.38;ctx.fillStyle='#080910';
+ ctx.beginPath();ctx.ellipse(x+20,ground+3,31,6,0,0,Math.PI*2);ctx.fill();ctx.restore();
+ // Equipped cosmetics remain behind the classmate sprite
+ if(trail&&running){ctx.save();ctx.globalAlpha=.48;ctx.fillStyle=trail.color;ctx.shadowColor=trail.color;ctx.shadowBlur=16;ctx.beginPath();ctx.ellipse(x-13,y+48,24,7,0,0,Math.PI*2);ctx.fill();ctx.restore()}
+ if(wing){ctx.save();ctx.globalAlpha=.9;ctx.fillStyle=wing.color;ctx.strokeStyle=wing.color;ctx.lineWidth=2;ctx.shadowColor=wing.color;ctx.shadowBlur=9;ctx.beginPath();ctx.moveTo(x+12,y+27);ctx.quadraticCurveTo(x-17,y+3,x-12,y+42);ctx.quadraticCurveTo(x+1,y+48,x+15,y+42);ctx.moveTo(x+25,y+27);ctx.quadraticCurveTo(x+53,y+4,x+51,y+40);ctx.quadraticCurveTo(x+40,y+47,x+25,y+42);ctx.fill();ctx.restore()}
+ if(classmateRunSprite.complete&&classmateRunSprite.naturalWidth>=384){
+   // Four hand-painted side-profile poses; face and movement point to the right.
+   const bob=running&&onGround?Math.max(0,Math.sin(frame*.25))*2:0;
+   ctx.save();
+   ctx.imageSmoothingEnabled=true;
+   ctx.imageSmoothingQuality='high';
+   ctx.drawImage(classmateRunSprite,frameIndex*96,0,96,144,x-25,y-72-bob,92,138);
+   ctx.restore();
  }
- drawLeg(x+15,leg1,false);drawLeg(x+24,leg2,true);
- // Arms swing opposite to legs with visible elbow joints
- function drawArm(side,angle){
-   const sx=x+(side<0?10:28), sy=y+26;
-   const elbowX=sx+side*7+Math.sin(angle)*5;
-   const elbowY=sy+10+Math.cos(angle)*4;
-   const handX=elbowX+side*5+Math.sin(angle+1)*4;
-   const handY=elbowY+9-Math.max(0,Math.cos(angle))*3;
-   ctx.strokeStyle='#172238';ctx.lineWidth=7;
-   ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(elbowX,elbowY);ctx.lineTo(handX,handY);ctx.stroke();
-   ctx.fillStyle='#c88d6c';ctx.beginPath();ctx.arc(handX,handY+1,3.2,0,Math.PI*2);ctx.fill();
- }
- drawArm(-1,phase+Math.PI);drawArm(1,phase);
- // Neck and head
- ctx.fillStyle='#bd8265';ctx.fillRect(x+15,y+15,8,8);
- ctx.fillStyle='#c88d6c';ctx.beginPath();ctx.ellipse(x+19,y+10,9,10,0,0,Math.PI*2);ctx.fill();
- // Hair silhouette
- ctx.fillStyle='#20202a';ctx.beginPath();ctx.moveTo(x+10,y+10);ctx.quadraticCurveTo(x+8,y-1,x+19,y-1);ctx.quadraticCurveTo(x+29,y-1,x+28,y+10);ctx.lineTo(x+25,y+7);ctx.lineTo(x+13,y+8);ctx.closePath();ctx.fill();
- ctx.fillStyle='#292630';ctx.beginPath();ctx.ellipse(x+19,y+2,8,3,0,Math.PI,Math.PI*2);ctx.fill();
- ctx.fillStyle='#201b20';ctx.beginPath();ctx.arc(x+22,y+10,1.1,0,Math.PI*2);ctx.fill();
- // Dark padded jacket with chest and pocket detail
- const body=ctx.createLinearGradient(x+8,y+20,x+31,y+46);
- body.addColorStop(0,'#465166');body.addColorStop(.42,selectedColor());body.addColorStop(1,'#111a2b');
- ctx.fillStyle=body;ctx.beginPath();ctx.roundRect(x+8,y+20,22,27,5);ctx.fill();
- ctx.strokeStyle='#66748a';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x+19,y+21);ctx.lineTo(x+19,y+45);ctx.stroke();
- ctx.fillStyle='#9c684e';ctx.beginPath();ctx.roundRect(x+22,y+27,6,4,1);ctx.fill();
- ctx.strokeStyle='rgba(180,194,214,.35)';ctx.lineWidth=1;
- for(let k=0;k<3;k++){ctx.beginPath();ctx.moveTo(x+10,y+29+k*5);ctx.lineTo(x+17,y+31+k*5);ctx.stroke()}
+}eginPath();ctx.moveTo(x+10,y+29+k*5);ctx.lineTo(x+17,y+31+k*5);ctx.stroke()}
  ctx.restore();
 }
 function draw(){
