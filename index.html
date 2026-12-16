@@ -18,8 +18,8 @@ header{display:flex;justify-content:space-between;align-items:center;margin-bott
 .stat{flex:1;background:linear-gradient(145deg,#1b2030dd,#101521ee);border:1px solid #ffffff17;border-radius:15px;padding:10px;text-align:center;box-shadow:0 8px 24px #0004,inset 0 1px #ffffff0b}
 .stat small{display:block;color:#aeb6c8;font-size:10px;letter-spacing:1.5px}
 .stat b{font-size:21px;text-shadow:0 0 15px #ff8b3b44}
-.stage{position:relative;border:1px solid #ff814044;border-radius:22px;overflow:hidden;background:#0e1220;box-shadow:0 22px 70px #000a,0 0 34px #ff57221c}
-canvas{display:block;width:100%;height:auto;aspect-ratio:16/9;touch-action:manipulation}
+.stage{position:relative;border:1px solid #ff9a5b66;border-radius:22px;overflow:hidden;background:#080b13;box-shadow:0 28px 85px #000d,0 0 0 1px #ffffff0a,0 0 42px #ff572233,inset 0 1px #ffffff22}
+canvas{display:block;width:100%;height:auto;aspect-ratio:16/9;touch-action:manipulation;filter:saturate(1.12) contrast(1.06)}
 .overlay{position:absolute;inset:0;background:linear-gradient(135deg,#080a11df,#15101be8);backdrop-filter:blur(5px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:16px}
 .overlay.hidden{display:none}
 .overlay h1{font-size:clamp(30px,8vw,58px);margin:0;color:#ff7134;text-shadow:0 0 12px #ff5a24aa,0 0 36px #ff3b1b66;letter-spacing:3px}
@@ -530,6 +530,51 @@ function draw(){
  if(state==='game'||state==='over')drawPlayer();
  // Floating embers add depth and motion to the volcanic atmosphere
  for(let i=0;i<(data.settings.quality==='low'?10:34);i++){let ex=(i*137-frame*(.28+(i%4)*.09)+W*3)%(W+20),ey=(i*71-frame*(.42+(i%5)*.07)+H*4)%(H+20);let pulse=.35+.45*(.5+.5*Math.sin(frame*.035+i));ctx.save();ctx.globalAlpha=pulse;ctx.fillStyle=i%3===0?"#ffd27a":"#ff7138";ctx.shadowColor="#ff5728";ctx.shadowBlur=8;ctx.beginPath();ctx.arc(ex,ey,1+(i%3)*.55,0,Math.PI*2);ctx.fill();ctx.restore()}
+ // CINEMATIC 3D POST-PROCESSING: atmospheric depth, lens bloom and film vignette.
+ const filmTone={volcano:'#ff8a4c',city:'#70cfff',ice:'#a9edff',lab:'#6effcf'}[data.biome]||'#ff8a4c';
+ // Layered low fog gives the distant scenery a stronger sense of scale.
+ ctx.save();
+ for(let band=0;band<3;band++){
+  const fy=ground-105+band*34+Math.sin(frame*.012+band)*5;
+  const fog=ctx.createLinearGradient(0,fy-22,0,fy+25);
+  fog.addColorStop(0,'#ffffff00');fog.addColorStop(.5,filmTone+(band===0?'12':'0d'));fog.addColorStop(1,'#ffffff00');
+  ctx.fillStyle=fog;ctx.fillRect(0,fy-22,W,48);
+ }
+ // Soft diagonal volumetric light shafts drift slowly across the scene.
+ ctx.globalCompositeOperation='screen';
+ for(let beam=0;beam<7;beam++){
+  const bx=((beam*173-frame*(.12+beam*.012))%(W+180)+W+180)%(W+180)-90;
+  const beamGrad=ctx.createLinearGradient(bx,35,bx+75,ground-35);
+  beamGrad.addColorStop(0,filmTone+'00');beamGrad.addColorStop(.48,filmTone+(beam%2?'0b':'10'));beamGrad.addColorStop(1,filmTone+'00');
+  ctx.fillStyle=beamGrad;ctx.beginPath();ctx.moveTo(bx-10,25);ctx.lineTo(bx+24,25);ctx.lineTo(bx+105,ground-25);ctx.lineTo(bx+48,ground-25);ctx.closePath();ctx.fill();
+ }
+ ctx.globalCompositeOperation='source-over';
+ // Lens flare reacts to the world lighting without obscuring gameplay.
+ const flareX=data.biome==='city'?710:690,flareY=data.biome==='ice'?105:142;
+ const flare=ctx.createRadialGradient(flareX,flareY,1,flareX,flareY,115);
+ flare.addColorStop(0,filmTone+'20');flare.addColorStop(.32,filmTone+'0c');flare.addColorStop(1,filmTone+'00');
+ ctx.fillStyle=flare;ctx.fillRect(flareX-120,flareY-120,240,240);
+ // Extra speed streaks appear only while the boost is active.
+ if(powerEffects.boost>0){
+  ctx.globalAlpha=.32;ctx.strokeStyle='#dff7ff';ctx.lineWidth=1.5;
+  for(let streak=0;streak<13;streak++){
+   const sy=65+(streak*37)%Math.max(100,ground-70);
+   const sx=(streak*91-frame*13+W*20)%(W+120)-60;
+   ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(sx-32-(streak%4)*12,sy);ctx.stroke();
+  }
+  ctx.globalAlpha=1;
+ }
+ // Film vignette: darker edges focus attention on the runner and hazards.
+ const vignette=ctx.createRadialGradient(W*.5,H*.47,H*.18,W*.5,H*.47,H*.72);
+ vignette.addColorStop(0,'#02040a00');vignette.addColorStop(.68,'#02040a12');vignette.addColorStop(1,'#02040a9c');
+ ctx.fillStyle=vignette;ctx.fillRect(0,0,W,H);
+ // Fine cinematic grain is deterministic and inexpensive.
+ ctx.globalAlpha=.055;ctx.fillStyle='#ffffff';
+ for(let grain=0;grain<34;grain++){
+  const gx=(grain*137+Math.floor(frame*1.7))%W,gy=(grain*83+Math.floor(frame*.9))%H;
+  ctx.fillRect(gx,gy,1,1);
+ }
+ ctx.globalAlpha=1;
  // Minimal readable HUD
  ctx.fillStyle='#ffffffed';ctx.font='800 21px system-ui,Arial';ctx.textAlign='left';ctx.shadowColor='#000';ctx.shadowBlur=8;ctx.fillText('SCORE '+Math.floor(score),22,36);ctx.textAlign='right';ctx.fillText('BEST '+data.best,W-22,36);ctx.shadowBlur=0;
 }
