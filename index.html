@@ -541,7 +541,7 @@ function renderShop(){
  root.querySelectorAll('[data-regular]').forEach(btn=>btn.onclick=()=>{let i=Number(btn.dataset.regular),s=regularSkins[i];if(data.owned.includes(i)){data.selected=i;data.equipped.skin=null}else if(data.coins>=s.price){data.coins-=s.price;data.owned.push(i);data.selected=i;data.equipped.skin=null}else{btn.textContent='NOT ENOUGH COINS';return}save();renderShop()});
  root.querySelectorAll('[data-premium]').forEach(btn=>btn.onclick=()=>{let item=premiumItems.find(v=>v.id===btn.dataset.premium);if(!item||!data.premiumOwned.includes(item.id))return;data.equipped[item.type]=item.id;save();renderShop()});
 }
-function openShop(){state='menu';$('menu').classList.add('hidden');$('over').classList.add('hidden');$('shop').classList.add('show');shopMode='coins';$('coinsTab').classList.add('active');$('premiumTab').classList.remove('active');renderShop()}
+function openShop(){state='menu';$('menu').classList.add('hidden');$('over').classList.add('hidden');$('featurePanel').classList.remove('show');$('shop').classList.add('show');shopMode='coins';$('coinsTab').classList.add('active');$('premiumTab').classList.remove('active');renderShop()}
 
 function openProfile(view='profile'){
  ensureDaily();$('menu').classList.add('hidden');$('over').classList.add('hidden');$('shop').classList.remove('show');$('profilePanel').classList.add('show');
@@ -627,7 +627,7 @@ function showFeature(kind){
  const hi=$('qualityHigh'),lo=$('qualityLow');if(hi)hi.onclick=()=>{data.settings.quality='high';save();showFeature('settings')};if(lo)lo.onclick=()=>{data.settings.quality='low';save();showFeature('settings')};
   const gs=$('garageShop');if(gs)gs.onclick=()=>openShop();const gc=$('garageCustomize');if(gc)gc.onclick=()=>showFeature('customize');
   root.querySelectorAll('[data-color]').forEach(b=>b.onclick=()=>{data.customColor=b.dataset.color;save();showFeature('customize')});const rc=$('resetCustomColor');if(rc)rc.onclick=()=>{data.customColor=null;save();showFeature('customize')};
-  root.querySelectorAll('[data-character]').forEach(b=>b.onclick=()=>{data.character=b.dataset.character;save();showFeature('customize')});
+  root.querySelectorAll('[data-character]').forEach(b=>b.onclick=()=>{data.character=b.dataset.character;save();showFeature(kind==='world'?'world':'customize')});
  root.querySelectorAll('[data-biome]').forEach(b=>b.onclick=()=>{data.biome=b.dataset.biome;data.visitedWorlds=Array.isArray(data.visitedWorlds)?data.visitedWorlds:[];if(!data.visitedWorlds.includes(data.biome))data.visitedWorlds.push(data.biome);checkAchievements();save();showFeature('world')});
  root.querySelectorAll('[data-character]').forEach(b=>b.onclick=()=>{data.character=b.dataset.character;save();showFeature('world')});
  const qh=$('qualityHigh'),ql=$('qualityLow');if(qh)qh.classList.toggle('active',data.settings.quality==='high');if(ql)ql.classList.toggle('active',data.settings.quality==='low');
