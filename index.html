@@ -356,11 +356,25 @@ function draw(){
   ctx.strokeStyle='#5b3433';ctx.lineWidth=5;ctx.globalAlpha=.65;ctx.beginPath();ctx.moveTo(580,174);ctx.lineTo(548,252);ctx.lineTo(520,302);ctx.moveTo(631,187);ctx.lineTo(660,258);ctx.stroke();ctx.globalAlpha=1;
   ctx.fillStyle='#ff9a4b';ctx.shadowColor='#ff4b1b';ctx.shadowBlur=24;ctx.beginPath();ctx.ellipse(601,145,16,4,-.1,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
  }else if(data.biome==='city'){
-  ctx.save();ctx.fillStyle='#d8c9ff';ctx.shadowColor='#a58cff';ctx.shadowBlur=35;ctx.beginPath();ctx.arc(700,105,32,0,Math.PI*2);ctx.fill();ctx.restore();
-  for(let i=0;i<55;i++){const sx=(i*137)%W,sy=(i*67)%175;ctx.fillStyle=i%3?'#d9e7ff99':'#ff78e8bb';ctx.fillRect(sx,sy,2,2)}
-  for(let i=0;i<12;i++){const bx=i*82-((frame*.22)%82),bh=85+(i*53)%145;ctx.fillStyle=i%2?'#151b38':'#202348';ctx.fillRect(bx,ground-bh,65,bh);ctx.fillStyle=i%3?'#65eaffaa':'#ff62d5aa';for(let wy=ground-bh+12;wy<ground-10;wy+=19)for(let wx=bx+9;wx<bx+58;wx+=16)ctx.fillRect(wx,wy,6,8);ctx.fillStyle='#8e6cff';ctx.fillRect(bx+25,ground-bh-9,3,9)}
-  ctx.fillStyle='#ff65dc22';ctx.fillRect(0,ground-12,W,12);
- }else if(data.biome==='ice'){
+  // Neon Dushanbe: recognisable landmark-inspired skyline.
+  const drift=(frame*.12)%180;
+  // Distant Hissar mountain silhouettes.
+  ctx.fillStyle='#252b50';ctx.beginPath();ctx.moveTo(0,ground-90);ctx.lineTo(95,ground-205);ctx.lineTo(175,ground-118);ctx.lineTo(285,ground-230);ctx.lineTo(390,ground-112);ctx.lineTo(505,ground-190);ctx.lineTo(620,ground-105);ctx.lineTo(745,ground-200);ctx.lineTo(W,ground-100);ctx.lineTo(W,ground);ctx.lineTo(0,ground);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#d8c9ff';ctx.shadowColor='#a58cff';ctx.shadowBlur=35;ctx.beginPath();ctx.arc(710,105,32,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
+  for(let i=0;i<65;i++){const sx=(i*137)%W,sy=(i*67)%175;ctx.fillStyle=i%3?'#d9e7ff99':'#ff78e8bb';ctx.fillRect(sx,sy,2,2)}
+  // Modern Dushanbe skyline in the middle distance.
+  for(let i=0;i<9;i++){const bx=i*112-((frame*.18)%112),bh=72+(i*47)%110;ctx.fillStyle=i%2?'#151b38':'#202348';ctx.fillRect(bx,ground-bh,86,bh);ctx.fillStyle=i%3?'#65eaffaa':'#ff62d5aa';for(let wy=ground-bh+12;wy<ground-10;wy+=19)for(let wx=bx+10;wx<bx+78;wx+=18)ctx.fillRect(wx,wy,7,9)}
+  // National Library-inspired wide, stepped facade with book-like roof.
+  const libX=58,libY=ground-118;ctx.fillStyle='#39436c';ctx.fillRect(libX,libY+34,170,84);ctx.fillStyle='#59658f';ctx.fillRect(libX+14,libY+18,142,20);ctx.fillStyle='#8394bd';ctx.beginPath();ctx.moveTo(libX+4,libY+18);ctx.lineTo(libX+85,libY-2);ctx.lineTo(libX+166,libY+18);ctx.closePath();ctx.fill();ctx.fillStyle='#a9f5ff';for(let j=0;j<7;j++){ctx.fillRect(libX+22+j*19,libY+47,8,56)}ctx.fillStyle='#f4d58b';ctx.fillRect(libX+78,libY+76,15,42);
+  // Ismoili Somoni monument-inspired central column and golden crown.
+  const monX=326;ctx.fillStyle='#e9c77d';ctx.fillRect(monX,ground-124,8,104);ctx.fillRect(monX-12,ground-20,32,8);ctx.fillStyle='#ffe5a0';ctx.beginPath();ctx.arc(monX+4,ground-133,12,Math.PI,0);ctx.fill();ctx.fillRect(monX-2,ground-154,12,20);ctx.fillStyle='#ffe6a5';ctx.beginPath();ctx.moveTo(monX+4,ground-173);ctx.lineTo(monX-5,ground-154);ctx.lineTo(monX+13,ground-154);ctx.closePath();ctx.fill();
+  // Tall flagpole and a small Tajik tricolour flag.
+  const poleX=455;ctx.strokeStyle='#d9eaff';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(poleX,ground-10);ctx.lineTo(poleX,ground-208);ctx.stroke();ctx.fillStyle='#f5f5f5';ctx.fillRect(poleX+3,ground-204,66,12);ctx.fillStyle='#e84b58';ctx.fillRect(poleX+3,ground-204,66,4);ctx.fillStyle='#42c987';ctx.fillRect(poleX+3,ground-196,66,4);ctx.fillStyle='#fff';ctx.fillRect(poleX+3,ground-200,66,4);ctx.fillStyle='#f3d36e';ctx.fillRect(poleX+32,ground-199,8,2);
+  // Palace-of-Nations-inspired domed silhouette on the right.
+  const px=600,py=ground-112;ctx.fillStyle='#303c68';ctx.fillRect(px-15,py+40,190,72);ctx.fillStyle='#6879a8';for(let j=0;j<7;j++){ctx.fillRect(px+j*25,py+50,7,62)}ctx.fillStyle='#596b9a';ctx.beginPath();ctx.ellipse(px+80,py+40,72,37,0,Math.PI,Math.PI*2);ctx.fill();ctx.fillStyle='#b4c7f4';ctx.beginPath();ctx.arc(px+80,py+3,7,Math.PI,Math.PI*2);ctx.fill();ctx.fillRect(px+78,py-12,4,15);
+  // Neon accents and road-level glow.
+  ctx.fillStyle='#ff65dc22';ctx.fillRect(0,ground-12,W,12);ctx.fillStyle='#63eaff55';ctx.fillRect(40,ground-5,W-80,2);
+}else if(data.biome==='ice'){
   ctx.save();const aur=ctx.createLinearGradient(0,35,W,185);aur.addColorStop(0,'#52ffe000');aur.addColorStop(.5,'#62f4e855');aur.addColorStop(1,'#83caff00');ctx.fillStyle=aur;ctx.beginPath();ctx.moveTo(0,100);ctx.quadraticCurveTo(220,10,410,105);ctx.quadraticCurveTo(620,195,W,55);ctx.lineTo(W,150);ctx.lineTo(0,170);ctx.closePath();ctx.fill();ctx.restore();
   ctx.fillStyle='#d9f6ff';ctx.shadowColor='#b9efff';ctx.shadowBlur=24;ctx.beginPath();ctx.arc(710,105,25,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
   for(let i=0;i<8;i++){const bx=i*130-((frame*.12)%130),peak=125+(i%3)*36;ctx.fillStyle=i%2?'#315d80':'#477d9c';ctx.beginPath();ctx.moveTo(bx-45,ground);ctx.lineTo(bx+30,ground-peak);ctx.lineTo(bx+105,ground);ctx.closePath();ctx.fill();ctx.fillStyle='#d9f7ff';ctx.beginPath();ctx.moveTo(bx+30,ground-peak);ctx.lineTo(bx+10,ground-peak+42);ctx.lineTo(bx+43,ground-peak+34);ctx.closePath();ctx.fill()}
