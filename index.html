@@ -423,22 +423,64 @@ function draw(){
   });
   if(t<18){ctx.save();ctx.globalAlpha=(1-t/18)*.22;ctx.fillStyle='#ff9b43';ctx.fillRect(0,0,W,H);ctx.restore()}
  }
- // Foreground volcanic rock
+ // High-detail foreground terrain: layered surface, moving texture and biome-specific materials.
+ const groundTheme={
+  volcano:{top:'#3a292b',mid:'#211b26',deep:'#11131d',edge:'#ff7132',crack:'#ff8a42',plate:'#514047',shadow:'#17151f'},
+  city:{top:'#34445a',mid:'#202b40',deep:'#101827',edge:'#48eaff',crack:'#6bdfff',plate:'#53647a',shadow:'#141d2c'},
+  ice:{top:'#b7e7f2',mid:'#548ba8',deep:'#19374f',edge:'#d9fbff',crack:'#a9efff',plate:'#8dc9dc',shadow:'#254d67'},
+  lab:{top:'#315f5b',mid:'#183c3c',deep:'#0c202b',edge:'#5dffd0',crack:'#62ffd0',plate:'#397b70',shadow:'#102b30'}
+ }[data.biome]||{top:'#3a292b',mid:'#211b26',deep:'#11131d',edge:'#ff7132',crack:'#ff8a42',plate:'#514047',shadow:'#17151f'};
  let floor=ctx.createLinearGradient(0,ground,0,H);
- floor.addColorStop(0,palette.floor[0]);floor.addColorStop(.13,palette.floor[1]);floor.addColorStop(1,palette.floor[2]);
+ floor.addColorStop(0,groundTheme.top);floor.addColorStop(.16,groundTheme.mid);floor.addColorStop(1,groundTheme.deep);
  ctx.fillStyle=floor;ctx.fillRect(0,ground,W,H-ground);
- // Rock plates and scattered stones
- for(let i=0;i<45;i++){
-  let x=(i*97+31)%W,y=ground+12+(i*29)%85;
-  let r=3+(i%5)*1.4;
-  ctx.fillStyle=i%3===0?'#62505a':i%3===1?'#282b38':'#3c3741';
-  ctx.beginPath();ctx.moveTo(x-r,y);ctx.lineTo(x-r*.35,y-r*.65);ctx.lineTo(x+r,y-r*.25);ctx.lineTo(x+r*.7,y+r*.5);ctx.lineTo(x-r*.8,y+r*.35);ctx.closePath();ctx.fill();
+ // Raised, uneven top lip catches the light.
+ const lip=ctx.createLinearGradient(0,ground-5,0,ground+12);
+ lip.addColorStop(0,groundTheme.edge+'aa');lip.addColorStop(.35,groundTheme.plate);lip.addColorStop(1,groundTheme.shadow);
+ ctx.fillStyle=lip;ctx.fillRect(0,ground-3,W,13);
+ ctx.save();ctx.shadowColor=groundTheme.edge;ctx.shadowBlur=13;ctx.globalAlpha=.68;ctx.fillStyle=groundTheme.edge;ctx.fillRect(0,ground-2,W,2);ctx.restore();
+ // Large irregular basalt / pavement plates with beveled edges.
+ for(let i=-1;i<13;i++){
+  const drift=(frame*.42)%112, x=i*112-drift;
+  const y=ground+14+(i%3)*5, w=92+(i%3)*9, h=34+(i%2)*10;
+  ctx.fillStyle=groundTheme.shadow;ctx.beginPath();ctx.moveTo(x+3,y+8);ctx.lineTo(x+16,y);ctx.lineTo(x+w-12,y+4);ctx.lineTo(x+w,y+17);ctx.lineTo(x+w-8,y+h);ctx.lineTo(x+8,y+h-3);ctx.closePath();ctx.fill();
+  ctx.fillStyle=groundTheme.plate;ctx.globalAlpha=.56;ctx.beginPath();ctx.moveTo(x+5,y+7);ctx.lineTo(x+18,y+2);ctx.lineTo(x+w-15,y+6);ctx.lineTo(x+w-5,y+17);ctx.lineTo(x+10,y+h-7);ctx.closePath();ctx.fill();ctx.globalAlpha=1;
+  ctx.strokeStyle=groundTheme.crack;ctx.globalAlpha=data.biome==='volcano'?.34:.22;ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(x+22,y+8);ctx.lineTo(x+34,y+17);ctx.lineTo(x+48,y+14);ctx.lineTo(x+59,y+25);ctx.stroke();ctx.globalAlpha=1;
+  // Fine grooves and small reflective mineral flecks.
+  ctx.fillStyle=groundTheme.edge;ctx.globalAlpha=.18;ctx.fillRect(x+18,y+5,25,1);ctx.fillRect(x+w-24,y+h-8,13,1);ctx.globalAlpha=1;
  }
- // Fine ground cracks
- ctx.strokeStyle='#a86a554d';ctx.lineWidth=1.5;
- for(let i=0;i<12;i++){let x=(i*113-frame*.55)%(W+50);let y=ground+19+(i*17)%60;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+8,y+5);ctx.lineTo(x+15,y+3);ctx.lineTo(x+22,y+12);ctx.stroke()}
- // Heat shimmer along the edge
- ctx.save();ctx.shadowColor='#ff5a24';ctx.shadowBlur=17;ctx.fillStyle='#ff8a43';ctx.fillRect(0,ground-2,W,2);ctx.restore();
+ // Smaller stones and gravel add scale and depth.
+ for(let i=0;i<58;i++){
+  const x=(i*83+17)%W, y=ground+23+(i*31)%(Math.max(25,H-ground-28)), r=1.5+(i%4)*1.25;
+  ctx.fillStyle=i%3===0?groundTheme.plate:i%3===1?groundTheme.shadow:groundTheme.mid;
+  ctx.beginPath();ctx.moveTo(x-r,y);ctx.lineTo(x-r*.25,y-r*.8);ctx.lineTo(x+r,y-r*.2);ctx.lineTo(x+r*.55,y+r*.6);ctx.lineTo(x-r*.8,y+r*.35);ctx.closePath();ctx.fill();
+  if(i%5===0){ctx.fillStyle=groundTheme.edge;ctx.globalAlpha=.35;ctx.fillRect(x-r*.3,y-r*.2,2,1);ctx.globalAlpha=1}
+ }
+ // Cracks and glowing seams scroll with the terrain.
+ for(let i=0;i<15;i++){
+  const x=(i*97-frame*.58)%(W+70), y=ground+18+(i*23)%Math.max(24,H-ground-24);
+  ctx.strokeStyle=groundTheme.crack;ctx.globalAlpha=data.biome==='volcano'?.5:.28;ctx.lineWidth=i%4===0?2:1;
+  ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+7,y+4);ctx.lineTo(x+14,y+1);ctx.lineTo(x+21,y+10);ctx.lineTo(x+29,y+12);ctx.stroke();
+ }
+ ctx.globalAlpha=1;
+ // Biome-specific surface details.
+ if(data.biome==='volcano'){
+  ctx.save();ctx.globalAlpha=.52;ctx.shadowColor='#ff4b1b';ctx.shadowBlur=9;ctx.strokeStyle='#ff6b32';ctx.lineWidth=2;
+  for(let i=0;i<7;i++){const x=(i*151-frame*.31)%(W+60);ctx.beginPath();ctx.moveTo(x,ground+4);ctx.lineTo(x+9,ground+16);ctx.lineTo(x+4,ground+27);ctx.stroke()}
+  ctx.restore();
+ }else if(data.biome==='ice'){
+  ctx.save();ctx.globalAlpha=.62;ctx.strokeStyle='#e4fbff';ctx.lineWidth=1.4;
+  for(let i=0;i<9;i++){const x=(i*113-frame*.22)%(W+30);ctx.beginPath();ctx.moveTo(x,ground+8);ctx.lineTo(x+8,ground+23);ctx.lineTo(x+20,ground+31);ctx.moveTo(x+8,ground+23);ctx.lineTo(x+2,ground+35);ctx.stroke()}
+  ctx.restore();
+ }else if(data.biome==='city'||data.biome==='lab'){
+  ctx.save();ctx.globalAlpha=.38;ctx.strokeStyle=groundTheme.edge;ctx.lineWidth=1;
+  for(let x=-((frame*.7)%64);x<W;x+=64){ctx.beginPath();ctx.moveTo(x,ground+4);ctx.lineTo(x+18,ground+H-ground);ctx.stroke()}
+  ctx.restore();
+ }
+ // Subtle atmospheric bounce light at the ground edge.
+ const groundGlow=ctx.createLinearGradient(0,ground-9,0,ground+22);
+ groundGlow.addColorStop(0,groundTheme.edge+'55');groundGlow.addColorStop(1,groundTheme.edge+'00');
+ ctx.fillStyle=groundGlow;ctx.fillRect(0,ground-9,W,31);
  // Pits with layered molten lava
  pits.forEach(p=>{
   // Deep molten lava fills the entire gap down to the bottom of the screen
