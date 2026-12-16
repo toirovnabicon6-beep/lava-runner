@@ -204,17 +204,34 @@ function draw(){
  ctx.save();ctx.shadowColor='#ff5a24';ctx.shadowBlur=17;ctx.fillStyle='#ff8a43';ctx.fillRect(0,ground-2,W,2);ctx.restore();
  // Pits with layered molten lava
  pits.forEach(p=>{
-  ctx.fillStyle='#090b12';ctx.fillRect(p.x,ground,p.w,H-ground);
-  ctx.fillStyle='#20151a';ctx.fillRect(p.x-3,ground,p.w+6,8);
-  let lava=ctx.createLinearGradient(0,ground+5,0,ground+46);
-  lava.addColorStop(0,'#ffe28a');lava.addColorStop(.16,'#ff9b36');lava.addColorStop(.48,'#f04420');lava.addColorStop(1,'#8e171d');
-  ctx.save();ctx.shadowColor='#ff4a1b';ctx.shadowBlur=25;ctx.fillStyle=lava;ctx.fillRect(p.x,ground+7,p.w,35);ctx.restore();
-  // Uneven molten surface
-  ctx.strokeStyle='#ffd16a';ctx.lineWidth=2;ctx.beginPath();
-  for(let x=p.x;x<=p.x+p.w;x+=8){let y=ground+10+Math.sin(frame*.08+x*.035)*3+Math.sin(x*.11)*1.5;if(x===p.x)ctx.moveTo(x,y);else ctx.lineTo(x,y)}ctx.stroke();
-  for(let i=0;i<4;i++){let bx=p.x+((i*29+frame*.3)%(p.w||1));ctx.fillStyle='#ffcf68';ctx.globalAlpha=.65;ctx.beginPath();ctx.arc(bx,ground+15+Math.sin(frame*.12+i)*5,2.5,0,Math.PI*2);ctx.fill()}
+  // Deep molten lava fills the entire gap down to the bottom of the screen
+  ctx.fillStyle='#171018';ctx.fillRect(p.x-4,ground,p.w+8,H-ground);
+  let lava=ctx.createLinearGradient(0,ground+5,0,H);
+  lava.addColorStop(0,'#ffe9a0');lava.addColorStop(.045,'#ffad43');lava.addColorStop(.16,'#ff5a20');lava.addColorStop(.42,'#d92c19');lava.addColorStop(.72,'#861923');lava.addColorStop(1,'#351321');
+  ctx.save();ctx.shadowColor='#ff4a1b';ctx.shadowBlur=28;ctx.fillStyle=lava;ctx.fillRect(p.x,ground+5,p.w,H-ground-5);ctx.restore();
+  // Dark crusted edges make the molten trench look recessed
+  let edge=ctx.createLinearGradient(0,ground,0,ground+13);
+  edge.addColorStop(0,'#17131b');edge.addColorStop(.55,'#4b2526');edge.addColorStop(1,'#ff6b2b');
+  ctx.fillStyle=edge;ctx.fillRect(p.x-4,ground,p.w+8,12);
+  // Uneven bright molten surface
+  ctx.save();ctx.shadowColor='#ffb34e';ctx.shadowBlur=10;ctx.strokeStyle='#ffd16a';ctx.lineWidth=2.5;ctx.beginPath();
+  for(let x=p.x;x<=p.x+p.w;x+=6){let y=ground+8+Math.sin(frame*.08+x*.035)*3+Math.sin(x*.11)*1.5;if(x===p.x)ctx.moveTo(x,y);else ctx.lineTo(x,y)}ctx.stroke();ctx.restore();
+  // Glowing currents moving through the depth
+  ctx.save();ctx.globalAlpha=.42;ctx.lineCap='round';
+  for(let i=0;i<5;i++){
+   let sx=p.x+12+((i*31+frame*(.35+i*.08))%(Math.max(12,p.w-12)));
+   let sy=ground+24+((i*23+frame*(.55+i*.12))%(Math.max(24,H-ground-30)));
+   ctx.strokeStyle=i%2?'#ffb044':'#ff6a28';ctx.lineWidth=2+(i%2);
+   ctx.beginPath();ctx.moveTo(sx,sy);ctx.bezierCurveTo(sx-7,sy+7,sx+8,sy+12,sx+2,sy+20);ctx.stroke();
+  }
+  ctx.restore();
+  for(let i=0;i<6;i++){
+   let bx=p.x+((i*29+frame*.3)%(p.w||1));
+   let by=ground+18+((i*19+frame*.22)%(Math.max(20,H-ground-25)));
+   ctx.fillStyle=i%2?'#ffcf68':'#ff8a32';ctx.globalAlpha=.7;ctx.beginPath();ctx.arc(bx,by,1.8+(i%3)*.6,0,Math.PI*2);ctx.fill();
+  }
   ctx.globalAlpha=1;
- });
+ });;
  // Metallic collectible coins
  money.forEach(m=>{
   ctx.save();ctx.shadowColor='#ffc64d';ctx.shadowBlur=13;
