@@ -28,6 +28,18 @@ button{touch-action:manipulation;position:relative;z-index:8;border:1px solid #f
 button.secondary{background:linear-gradient(145deg,#283247,#171e2c);border:1px solid #ffffff25;box-shadow:none}
 button:disabled{opacity:.55;cursor:not-allowed}
 .actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+#menu{background:radial-gradient(ellipse at 50% 15%,#59301fd9,#101522f2 58%,#070a12f7)}
+#menu h1{letter-spacing:5px;font-size:clamp(34px,9vw,66px);background:linear-gradient(90deg,#fff0bd,#ff9b45 48%,#ff4b27);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 18px #ff632b66)}
+#menu p{max-width:420px;font-size:13px;letter-spacing:.4px;color:#d8ddec}
+#menu .actions{width:min(100%,470px);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+#menu .actions button{min-height:44px;padding:10px 8px;font-size:11px}
+#menu #play{grid-column:1/-1;min-height:54px;font-size:16px;letter-spacing:2px}
+#menu .menu-kicker{font-size:10px;letter-spacing:3px;color:#ffbd79;margin:0 0 7px;font-weight:900}
+.global-status{font-size:12px;color:#bac5d8;text-align:center;line-height:1.5;padding:10px;border:1px solid #ffffff18;border-radius:12px;background:#141c2b;margin-top:12px}
+.custom-colors{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-top:10px}
+.color-choice{height:48px;border-radius:12px;border:2px solid #ffffff44;box-shadow:inset 0 1px #fff5}
+.color-choice.active{outline:3px solid #ffd36a;outline-offset:2px}
+.garage-slot{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:11px;border-radius:11px;background:#101827;border:1px solid #ffffff18;margin:7px 0;font-size:12px}
 .foot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:13px;color:#aeb6c8;font-size:12px}
 .sound{background:#20283a;border:1px solid #ffffff25;padding:8px 12px}
 .shop{position:absolute;inset:0;background:#090d17f7;backdrop-filter:blur(12px);display:none;padding:14px;overflow:auto}
@@ -89,9 +101,9 @@ button:disabled{opacity:.55;cursor:not-allowed}
 </section>
 <div class="stage">
   <canvas id="game" width="900" height="506" aria-label="Lava Runner game"></canvas><div class="power-hud" id="powerHud"></div><div class="weather-label" id="weatherLabel"></div>
-  <div class="overlay" id="menu"><h1>LAVA RUNNER</h1><p>Jump over lava. Collect coins. Beat your record.</p><div class="actions"><button id="play">PLAY</button><button class="secondary" id="openShop">SHOP</button><button class="secondary" id="openProfile">PROFILE</button><button class="secondary" id="openLeaderboard">🏆 TOP 3</button><button class="secondary" id="openPass">🎟 PASS</button><button class="secondary" id="openAchievements">🏅 AWARDS</button><button class="secondary" id="openSettings">⚙ SETTINGS</button><button class="secondary" id="openWorlds">🌍 WORLDS</button></div></div>
+  <div class="overlay" id="menu"><div class="menu-kicker">AZNEX STUDIOS • SEASON 2</div><h1>LAVA RUNNER</h1><p>RUN • SURVIVE • CUSTOMIZE • CONQUER</p><div class="actions"><button id="play">▶ PLAY</button><button class="secondary" id="openGarage">🚘 GARAGE</button><button class="secondary" id="openCustomize">🎨 CUSTOMIZE</button><button class="secondary" id="openBoss">👑 BOSS MODE</button><button class="secondary" id="openLeaderboard">🌐 GLOBAL TOP</button><button class="secondary" id="openShop">🛍 SHOP</button><button class="secondary" id="openProfile">👤 PROFILE</button><button class="secondary" id="openPass">🎟 PASS</button><button class="secondary" id="openAchievements">🏅 ACHIEVEMENTS</button><button class="secondary" id="openSettings">⚙ SETTINGS</button><button class="secondary" id="openWorlds">🌍 WORLDS</button></div></div>
   <div class="overlay hidden" id="over"><h1>GAME OVER</h1><p id="result">Score: 0</p><div class="actions"><button id="retry">TRY AGAIN</button><button class="secondary" id="toMenu">MENU</button></div></div>
-  <div class="leaderboard-panel" id="leaderboardPanel"><div class="panel-head"><h2>🏆 TOP 3 PLAYERS</h2><button class="secondary" id="closeLeaderboard">CLOSE</button></div><div class="leader-note">BEST SCORES • THIS DEVICE</div><div class="podium" id="podium"></div><div class="leader-note">Локальный рейтинг этого браузера. Для общего мирового рейтинга нужен онлайн-сервер.</div></div>
+  <div class="leaderboard-panel" id="leaderboardPanel"><div class="panel-head"><h2>🌐 GLOBAL RANKING</h2><button class="secondary" id="closeLeaderboard">CLOSE</button></div><div class="leader-note">ONLINE WORLDWIDE SCORES</div><div class="podium" id="podium"></div><div class="global-status" id="globalStatus">Connecting to leaderboard...</div><button class="secondary" id="refreshGlobal" style="width:100%;margin-top:10px">↻ REFRESH</button></div>
   <div class="profile-panel" id="profilePanel">
     <div class="panel-head"><h2 id="panelTitle">PLAYER PROFILE</h2><button class="secondary" id="closeProfile">CLOSE</button></div>
     <div id="profileView">
@@ -199,8 +211,8 @@ const scoreRewards=[
  {id:'lavatrail',score:8000}
 ];
 const rewardFor=id=>scoreRewards.find(x=>x.id===id);
-let data={coins:0,best:0,owned:[0],selected:0,premiumOwned:[],equipped:{skin:null,wings:null,trail:null},nickname:'',totalRuns:0,totalScore:0,totalCoinsEarned:0,daily:null,leaderboard:[],achievements:[],passClaimed:[],character:'runner',biome:'volcano',settings:{sound:true,quality:'high'}};
-try{const old=JSON.parse(localStorage.getItem('lavaRunnerSave')||'{}');data={...data,...old};data.owned=Array.isArray(data.owned)?data.owned:[0];data.premiumOwned=Array.isArray(data.premiumOwned)?data.premiumOwned:[];data.equipped={skin:null,wings:null,trail:null,...(data.equipped||{})};data.achievements=Array.isArray(data.achievements)?data.achievements:[];data.passClaimed=Array.isArray(data.passClaimed)?data.passClaimed:[];data.settings={sound:true,quality:'high',...(data.settings||{})};data.character=data.character||'runner';data.biome=data.biome||'volcano'}catch(e){}
+let data={coins:0,best:0,owned:[0],selected:0,premiumOwned:[],equipped:{skin:null,wings:null,trail:null},nickname:'',totalRuns:0,totalScore:0,totalCoinsEarned:0,daily:null,leaderboard:[],achievements:[],passClaimed:[],character:'runner',customColor:'#2896ff',biome:'volcano',settings:{sound:true,quality:'high'}};
+try{const old=JSON.parse(localStorage.getItem('lavaRunnerSave')||'{}');data={...data,...old};data.owned=Array.isArray(data.owned)?data.owned:[0];data.premiumOwned=Array.isArray(data.premiumOwned)?data.premiumOwned:[];data.equipped={skin:null,wings:null,trail:null,...(data.equipped||{})};data.achievements=Array.isArray(data.achievements)?data.achievements:[];data.passClaimed=Array.isArray(data.passClaimed)?data.passClaimed:[];data.settings={sound:true,quality:'high',...(data.settings||{})};data.character=data.character||'runner';data.customColor=data.customColor||null;data.biome=data.biome||'volcano'}catch(e){}
 
 const todayKey=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const dailyDefinitions=[
@@ -228,7 +240,7 @@ function updateDaily(id,value){
 
 const save=()=>{try{localStorage.setItem('lavaRunnerSave',JSON.stringify(data))}catch(e){};updateHUD()};
 function updateHUD(){$('coins').textContent=data.coins;$('best').textContent=data.best;$('shopCoins').textContent=data.coins}
-let state='menu',score=0,runCoins=0,speed=7,frame=0,unlockedRewardsThisRun=[],nextEruptionScore=500,eruption={age:999,particles:[]},player={x:115,y:ground-66,w:38,h:66,vy:0},pits=[],money=[],powerups=[],powerEffects={magnet:0,shield:0,boost:0,double:0},powerSpawn=800,weatherFlash=0,soundOn=false,audio;
+let state='menu',score=0,runCoins=0,speed=7,frame=0,unlockedRewardsThisRun=[],nextEruptionScore=500,eruption={age:999,particles:[]},player={x:115,y:ground-66,w:38,h:66,vy:0},pits=[],money=[],powerups=[],powerEffects={magnet:0,shield:0,boost:0,double:0},powerSpawn=800,weatherFlash=0,weatherType=0,nextWeatherFrame=720,soundOn=false,audio;
 const classmateRunSprite=new Image();
 classmateRunSprite.src='classmate-run-cycle.webp?v=3';
 
@@ -243,14 +255,16 @@ function triggerEruption(){
   eruption.particles.push({x:600+(Math.random()-.5)*20,y:145,vx:Math.cos(angle)*force,vy:Math.sin(angle)*force-1.5,size:3+Math.random()*7,life:65+Math.random()*45,max:110,hot:Math.random()});
  }
 }
-function end(){state='over';data.best=Math.max(data.best,Math.floor(score));data.totalRuns=(data.totalRuns||0)+1;data.totalScore=(data.totalScore||0)+Math.floor(score);data.totalCoinsEarned=(data.totalCoinsEarned||0)+runCoins;data.coins+=runCoins;recordLeaderboard();const dailyAward=recordDailyLeaderboard();updateDaily('runs',1);updateDaily('score',Math.floor(score));checkAchievements();claimPassRewards();save();$('result').textContent=`Score: ${Math.floor(score)} • Coins collected: ${runCoins}${dailyAward.prize?' • DAILY PLACE '+dailyAward.place+': +'+dailyAward.prize+' COINS':''}${unlockedRewardsThisRun.length?' • UNLOCKED: '+unlockedRewardsThisRun.join(', ')+'!':''}`;$('over').classList.remove('hidden');beep(150,.25)}
+function end(){state='over';data.best=Math.max(data.best,Math.floor(score));data.totalRuns=(data.totalRuns||0)+1;data.totalScore=(data.totalScore||0)+Math.floor(score);data.totalCoinsEarned=(data.totalCoinsEarned||0)+runCoins;data.coins+=runCoins;recordLeaderboard();const dailyAward=recordDailyLeaderboard();updateDaily('runs',1);updateDaily('score',Math.floor(score));checkAchievements();claimPassRewards();save();
+ if(initData){api('/api/score',{method:'POST',body:JSON.stringify({score:Math.floor(score),nickname:data.nickname||((tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user&&tg.initDataUnsafe.user.username)||'PLAYER')})}).catch(e=>console.warn('Global score upload unavailable:',e.message))}
+ $('result').textContent=`Score: ${Math.floor(score)} • Coins collected: ${runCoins}${dailyAward.prize?' • DAILY PLACE '+dailyAward.place+': +'+dailyAward.prize+' COINS':''}${unlockedRewardsThisRun.length?' • UNLOCKED: '+unlockedRewardsThisRun.join(', ')+'!':''}`;$('over').classList.remove('hidden');beep(150,.25)}
 function rectHit(a,b){return a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y}
 function selectedColor(){
  const equipped=data.equipped&&data.equipped.skin;
  const premium=premiumItems.find(item=>item.id===equipped);
  if(premium)return premium.color;
  const regular=regularSkins[data.selected||0];
- return regular?regular.color:'#2896ff';
+ return data.customColor|| (regular?regular.color:'#2896ff');
 }
 function drawPlayer(){
  const running=state==='game',x=player.x,y=player.y;
@@ -461,7 +475,7 @@ function draw(){
   ctx.fillStyle='#754817';ctx.font='bold 12px Georgia';ctx.textAlign='center';ctx.fillText('$',m.x,m.y+4);ctx.restore();
  });
 
- const wp=Math.floor(frame/900)%3,wn=['ASH FALL','ASH STORM','THUNDER RAIN'];$('weatherLabel').textContent=state==='game'?wn[wp]:'';
+ const wp=weatherType,wn=['ASH FALL','ASH STORM','THUNDER RAIN'];$('weatherLabel').textContent=state==='game'?wn[wp]:'';
  ctx.save();if(wp===0){ctx.fillStyle='#d9c4a3';ctx.globalAlpha=.35;for(let i=0;i<25;i++){let x=(i*83-frame*.7+W*4)%(W+8),y=(i*47+frame*.8)%(H+10);ctx.fillRect(x,y,2,2)}}
  if(wp===1){ctx.fillStyle='#202432';ctx.globalAlpha=.18;ctx.fillRect(0,0,W,H);ctx.fillStyle='#c3b6a6';ctx.globalAlpha=.55;for(let i=0;i<60;i++){let x=(i*71-frame*1.5+W*5)%(W+10),y=(i*43+frame*.9)%(H+10);ctx.fillRect(x,y,3,2)}}
  if(wp===2){ctx.fillStyle='#111a2a';ctx.globalAlpha=.20;ctx.fillRect(0,0,W,H);ctx.strokeStyle='#b9d5f5';ctx.lineWidth=1.3;ctx.globalAlpha=.5;for(let i=0;i<50;i++){let x=(i*67-frame*5+W*8)%(W+12),y=(i*53+frame*5.5)%(H+18);ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-5,y+13);ctx.stroke()}if(weatherFlash>0){ctx.fillStyle='#e5f1ff';ctx.globalAlpha=.35;ctx.fillRect(0,0,W,H);ctx.strokeStyle='#fff';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(700,40);ctx.lineTo(675,95);ctx.lineTo(700,95);ctx.lineTo(660,165);ctx.stroke()}}ctx.restore();
@@ -489,10 +503,23 @@ function recordDailyLeaderboard(){
  if(place>0&&!board.claimed&&prizes[place]){board.claimed=true;board.prize=prizes[place];data.coins+=board.prize;}
  return {place,prize:board.prize||0};
 }
-function openLeaderboard(){$('menu').classList.add('hidden');$('over').classList.add('hidden');$('profilePanel').classList.remove('show');$('shop').classList.remove('show');$('leaderboardPanel').classList.add('show');const board=data.dailyBoard&&data.dailyBoard.date===todayKey()?data.dailyBoard.entries:[],r=$('podium');r.innerHTML='';[{n:2,c:'second',m:'🥈',prize:100},{n:1,c:'first',m:'🥇',prize:150},{n:3,c:'third',m:'🥉',prize:50}].forEach(p=>{const e=board[p.n-1],d=document.createElement('div');d.className='podium-card '+p.c;d.innerHTML='<div class="podium-rank">'+p.m+'</div><div class="podium-name">'+(e?e.name:'—')+'</div><div class="podium-score">'+(e?e.score+' pts':'NO SCORE')+'</div><small>'+p.n+' PLACE • '+p.prize+' 🪙</small>';r.appendChild(d)});$('leaderboardPanel').querySelector('.leader-note').textContent='DAILY TOP 3 • REWARDS: 150 / 100 / 50 COINS • THIS DEVICE'}
+async function openLeaderboard(){
+ $('menu').classList.add('hidden');$('over').classList.add('hidden');$('profilePanel').classList.remove('show');$('shop').classList.remove('show');$('featurePanel').classList.remove('show');$('leaderboardPanel').classList.add('show');
+ const root=$('podium');root.innerHTML='';$('globalStatus').textContent='Connecting to online leaderboard...';
+ try{
+  const result=await api('/api/leaderboard');
+  const entries=Array.isArray(result.entries)?result.entries:Array.isArray(result.leaderboard)?result.leaderboard:[];
+  if(!entries.length){$('globalStatus').textContent='Online leaderboard connected. No scores yet — be the first!';return}
+  entries.slice(0,10).forEach((e,i)=>{const d=document.createElement('div');d.className='feature-card';d.innerHTML='<div class="feature-row"><b>#'+(i+1)+' '+String(e.nickname||e.name||'PLAYER').replace(/[<>]/g,'')+'</b><b>'+Number(e.score||0).toLocaleString()+' pts</b></div>';root.appendChild(d)});
+  $('globalStatus').textContent='LIVE ONLINE RANKING • '+entries.length+' PLAYERS';
+ }catch(e){
+  const local=(data.leaderboard||[]).slice().sort((a,b)=>b.score-a.score).slice(0,3);
+  local.forEach((e,i)=>{const d=document.createElement('div');d.className='podium-card '+(i===0?'first':i===1?'second':'third');d.innerHTML='<div class="podium-rank">'+['🥇','🥈','🥉'][i]+'</div><div class="podium-name">'+String(e.name||'PLAYER').replace(/[<>]/g,'')+'</div><div class="podium-score">'+Number(e.score||0)+' pts</div>';root.appendChild(d)});
+  $('globalStatus').textContent='GLOBAL SERVER NOT CONNECTED. Showing this device only. Server must provide GET /api/leaderboard and POST /api/score before worldwide scores can work.';
+ }}
 function collectPower(p){powerEffects[p.type]=p.type==='shield'?1:p.type==='boost'?360:600;updatePowerHUD();beep(780,.12)}
 
-function tick(t){let dt=Math.min((t-last)/16.67||1,2);last=t;if(state==='game'){frame+=dt;score+=dt/6;let points=Math.floor(score);Object.keys(powerEffects).forEach(k=>{if(powerEffects[k]>0)powerEffects[k]=Math.max(0,powerEffects[k]-dt)});if(weatherFlash>0)weatherFlash=Math.max(0,weatherFlash-dt);if(Math.floor(frame/900)%3===2&&Math.random()<.003)weatherFlash=5;powerSpawn-=speed*dt;if(powerSpawn<=0){const ts=['magnet','shield','double'],type=ts[Math.floor(Math.random()*ts.length)];powerups.push({x:W+25,y:ground-(95+Math.random()*80),type,color:type==='magnet'?'#54d8ff':type==='shield'?'#71e6a0':'#ffe16b'});powerSpawn=850+Math.random()*650}if(points>=nextEruptionScore){triggerEruption();nextEruptionScore+=500}if(points>=nextBossScore&&bossTimer<=0){bossTimer=600;bossNotice=100;nextBossScore+=1500;beep(240,.35)}if(bossNotice>0)bossNotice=Math.max(0,bossNotice-dt);if(bossTimer>0){bossTimer=Math.max(0,bossTimer-dt);if(bossTimer===0){data.coins+=100;data.totalCoinsEarned=(data.totalCoinsEarned||0)+100;data.bossWins=(data.bossWins||0)+1;save();$('result').textContent='VOLCANO GUARDIAN DEFEATED! +100 COINS';}}scoreRewards.forEach(reward=>{if(points>=reward.score&&!data.premiumOwned.includes(reward.id)){data.premiumOwned.push(reward.id);const item=premiumItems.find(x=>x.id===reward.id);if(item)unlockedRewardsThisRun.push(item.name);save()}});speed=Math.min(17,7+Math.floor(points/100));if(eruption.age<115){eruption.age+=dt;eruption.particles.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=.105*dt;p.vx*=.994;p.life-=dt})}player.vy+=.85*dt;player.y+=player.vy*dt;spawn-=speed*dt;coinSpawn-=speed*dt;
+function tick(t){let dt=Math.min((t-last)/16.67||1,2);last=t;if(state==='game'){frame+=dt;if(frame>=nextWeatherFrame){weatherType=Math.floor(Math.random()*3);nextWeatherFrame=frame+600+Math.random()*900;if(weatherType===2)weatherFlash=8;}score+=dt/6;let points=Math.floor(score);Object.keys(powerEffects).forEach(k=>{if(powerEffects[k]>0)powerEffects[k]=Math.max(0,powerEffects[k]-dt)});if(weatherFlash>0)weatherFlash=Math.max(0,weatherFlash-dt);if(Math.floor(frame/900)%3===2&&Math.random()<.003)weatherFlash=5;powerSpawn-=speed*dt;if(powerSpawn<=0){const ts=['magnet','shield','double'],type=ts[Math.floor(Math.random()*ts.length)];powerups.push({x:W+25,y:ground-(95+Math.random()*80),type,color:type==='magnet'?'#54d8ff':type==='shield'?'#71e6a0':'#ffe16b'});powerSpawn=850+Math.random()*650}if(points>=nextEruptionScore){triggerEruption();nextEruptionScore+=500}if(points>=nextBossScore&&bossTimer<=0){bossTimer=600;bossNotice=100;nextBossScore+=1500;beep(240,.35)}if(bossNotice>0)bossNotice=Math.max(0,bossNotice-dt);if(bossTimer>0){bossTimer=Math.max(0,bossTimer-dt);if(bossTimer===0){data.coins+=100;data.totalCoinsEarned=(data.totalCoinsEarned||0)+100;data.bossWins=(data.bossWins||0)+1;save();$('result').textContent='VOLCANO GUARDIAN DEFEATED! +100 COINS';}}scoreRewards.forEach(reward=>{if(points>=reward.score&&!data.premiumOwned.includes(reward.id)){data.premiumOwned.push(reward.id);const item=premiumItems.find(x=>x.id===reward.id);if(item)unlockedRewardsThisRun.push(item.name);save()}});speed=Math.min(17,7+Math.floor(points/100));if(eruption.age<115){eruption.age+=dt;eruption.particles.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=.105*dt;p.vx*=.994;p.life-=dt})}player.vy+=.85*dt;player.y+=player.vy*dt;spawn-=speed*dt;coinSpawn-=speed*dt;
  if(spawn<=0){let w=65+Math.random()*60;pits.push({x:W+20,w});const randomGap=240+Math.random()*190;spawn=w+randomGap}
  if(coinSpawn<=0){money.push({x:W+20,y:ground-(85+Math.random()*70),r:11});coinSpawn=500+Math.random()*350}
  pits.forEach(p=>p.x-=(speed+(powerEffects.boost>0?4:0))*dt);pits=pits.filter(p=>p.x+p.w>0);money.forEach(m=>{m.x-=(speed+(powerEffects.boost>0?4:0))*dt;if(powerEffects.magnet>0&&Math.abs(m.x-player.x)<210){m.x+=(player.x-m.x)*.10*dt;m.y+=(player.y+player.h/2-m.y)*.10*dt}});money=money.filter(m=>m.x>-20);powerups.forEach(p=>p.x-=(speed+(powerEffects.boost>0?4:0))*dt);powerups=powerups.filter(p=>{if(rectHit({x:player.x,y:player.y,w:player.w,h:player.h},{x:p.x-13,y:p.y-13,w:26,h:26})){collectPower(p);return false}return p.x>-30});
@@ -501,6 +528,7 @@ function tick(t){let dt=Math.min((t-last)/16.67||1,2);last=t;if(state==='game'){
  $('score').textContent=Math.floor(score);$('coins').textContent=data.coins+runCoins;updatePowerHUD();
  }try{draw()}catch(err){console.error('LAVA RUNNER render error:',err)}requestAnimationFrame(tick)}
 let shopMode='coins';
+const customColors=['#2896ff','#ff3d54','#36d88b','#b45cff','#ffbf36','#35e4e8','#ff7a45','#e7edf8'];
 function renderShop(){
  const root=$('skins');root.innerHTML='';
  if(shopMode==='coins'){
@@ -549,7 +577,11 @@ const achievementDefs=[
  {id:'score_2000',name:'LAVA LEGEND',desc:'Reach 2,000 best score',test:()=>data.best>=2000,reward:100},
  {id:'coin_100',name:'TREASURE HUNTER',desc:'Earn 100 coins in total',test:()=>data.totalCoinsEarned>=100,reward:50},
  {id:'runs_25',name:'DEDICATED RUNNER',desc:'Complete 25 runs',test:()=>data.totalRuns>=25,reward:100},
- {id:'boss_1',name:'GUARDIAN SLAYER',desc:'Survive a Volcano Guardian challenge',test:()=>data.bossWins>=1,reward:150}
+ {id:'boss_1',name:'GUARDIAN SLAYER',desc:'Survive a Volcano Guardian challenge',test:()=>data.bossWins>=1,reward:150},
+  {id:'boss_5',name:'GUARDIAN EXPERT',desc:'Complete 5 boss challenges',test:()=>data.bossWins>=5,reward:250},
+  {id:'runs_100',name:'RUNNING LEGEND',desc:'Complete 100 runs',test:()=>data.totalRuns>=100,reward:300},
+  {id:'score_10000',name:'TEN THOUSAND CLUB',desc:'Reach 10,000 best score',test:()=>data.best>=10000,reward:500},
+  {id:'world_explorer',name:'WORLD EXPLORER',desc:'Try all four worlds',test:()=>Array.isArray(data.visitedWorlds)&&['volcano','ice','city','lab'].every(x=>data.visitedWorlds.includes(x)),reward:120}
 ];
 function checkAchievements(){
  data.achievements=Array.isArray(data.achievements)?data.achievements:[];
@@ -576,7 +608,14 @@ function showFeature(kind){
  }else if(kind==='achievements'){
   $('featureTitle').textContent='🏅 ACHIEVEMENTS';checkAchievements();
   achievementDefs.forEach(a=>{const got=data.achievements.includes(a.id);html+='<div class="feature-card"><div class="feature-row"><b>'+(got?'🏅 ':'🔒 ')+a.name+'</b><span>'+(got?'UNLOCKED':'+'+a.reward+' COINS')+'</span></div><small>'+a.desc+'</small></div>'});
- }else if(kind==='settings'){
+ }else if(kind==='garage'){
+   $('featureTitle').textContent='🚘 PLAYER GARAGE';
+   const skin=premiumItems.find(x=>x.id===data.equipped.skin),wings=premiumItems.find(x=>x.id===data.equipped.wings),trail=premiumItems.find(x=>x.id===data.equipped.trail),regular=regularSkins[data.selected||0];
+   html='<div class="feature-card"><b>YOUR CURRENT LOADOUT</b><div class="garage-slot"><span>CHARACTER</span><b>'+String(data.character||'runner').toUpperCase()+'</b></div><div class="garage-slot"><span>SKIN</span><b>'+(skin?skin.name:(regular?regular.name:'BLUE'))+'</b></div><div class="garage-slot"><span>WINGS</span><b>'+(wings?wings.name:'NONE')+'</b></div><div class="garage-slot"><span>TRAIL</span><b>'+(trail?trail.name:'NONE')+'</b></div><div class="garage-slot"><span>COLOR</span><b>'+String(data.customColor||selectedColor())+'</b></div><div class="feature-actions"><button id="garageShop">OPEN ITEM SHOP</button><button class="secondary" id="garageCustomize">CUSTOMIZE</button></div></div><div class="feature-card"><b>COLLECTION</b><p>Regular skins: '+data.owned.length+'/'+regularSkins.length+' • Premium items: '+data.premiumOwned.length+'/'+premiumItems.length+'</p></div>';
+  }else if(kind==='customize'){
+   $('featureTitle').textContent='🎨 CHARACTER CREATOR';
+   html='<div class="feature-card"><b>CHOOSE YOUR RUNNER</b><div class="feature-actions">'+[['runner','🏃 RUNNER'],['pilot','🧑‍🚀 PILOT'],['ninja','🥷 NINJA']].map(x=>'<button class="bio-chip '+(data.character===x[0]?'active':'')+'" data-character="'+x[0]+'">'+x[1]+'</button>').join('')+'</div><small>Pick a character style, then choose a jacket color.</small></div><div class="feature-card"><b>JACKET COLOR</b><div class="custom-colors">'+customColors.map(color=>'<button class="color-choice '+((data.customColor||selectedColor())===color?'active':'')+'" data-color="'+color+'" style="background:'+color+'" aria-label="Choose '+color+'"></button>').join('')+'</div><div class="feature-actions"><button class="secondary" id="resetCustomColor">RESET TO EQUIPPED SKIN</button></div></div>';
+  }else if(kind==='settings'){
   $('featureTitle').textContent='⚙ SETTINGS';
   html='<div class="feature-card"><b>SOUND</b><p>Game sound effects</p><div class="feature-actions"><button id="toggleSound">'+(data.settings.sound?'SOUND: ON':'SOUND: OFF')+'</button></div></div><div class="feature-card"><b>GRAPHICS</b><p>Choose visual effects quality</p><div class="feature-actions"><button id="qualityHigh" class="secondary">HIGH</button><button id="qualityLow" class="secondary">LOW</button></div><small>Low mode reduces decorative particles to improve performance on slower phones.</small></div>';
  }else if(kind==='world'){
@@ -586,20 +625,26 @@ function showFeature(kind){
  root.innerHTML=html;
  const ts=$('toggleSound');if(ts)ts.onclick=()=>{data.settings.sound=!data.settings.sound;soundOn=data.settings.sound;save();showFeature('settings')};
  const hi=$('qualityHigh'),lo=$('qualityLow');if(hi)hi.onclick=()=>{data.settings.quality='high';save();showFeature('settings')};if(lo)lo.onclick=()=>{data.settings.quality='low';save();showFeature('settings')};
- root.querySelectorAll('[data-biome]').forEach(b=>b.onclick=()=>{data.biome=b.dataset.biome;save();showFeature('world')});
+  const gs=$('garageShop');if(gs)gs.onclick=()=>openShop();const gc=$('garageCustomize');if(gc)gc.onclick=()=>showFeature('customize');
+  root.querySelectorAll('[data-color]').forEach(b=>b.onclick=()=>{data.customColor=b.dataset.color;save();showFeature('customize')});const rc=$('resetCustomColor');if(rc)rc.onclick=()=>{data.customColor=null;save();showFeature('customize')};
+  root.querySelectorAll('[data-character]').forEach(b=>b.onclick=()=>{data.character=b.dataset.character;save();showFeature('customize')});
+ root.querySelectorAll('[data-biome]').forEach(b=>b.onclick=()=>{data.biome=b.dataset.biome;data.visitedWorlds=Array.isArray(data.visitedWorlds)?data.visitedWorlds:[];if(!data.visitedWorlds.includes(data.biome))data.visitedWorlds.push(data.biome);checkAchievements();save();showFeature('world')});
  root.querySelectorAll('[data-character]').forEach(b=>b.onclick=()=>{data.character=b.dataset.character;save();showFeature('world')});
  const qh=$('qualityHigh'),ql=$('qualityLow');if(qh)qh.classList.toggle('active',data.settings.quality==='high');if(ql)ql.classList.toggle('active',data.settings.quality==='low');
 }
 function openFeature(kind){state='menu';showFeature(kind)}
+function startBossMode(){start();score=1400;bossTimer=600;bossNotice=100;nextBossScore=999999;$('menu').classList.add('hidden');$('over').classList.add('hidden');beep(240,.35)}
 // Use the native click event for touch, mouse, and keyboard activation.
 function bindControl(id,action){
  const el=$(id);if(!el)return;
  el.onclick=e=>{e.preventDefault();action()};
 }
 bindControl('play',start);
+bindControl('openGarage',()=>openFeature('garage'));bindControl('openCustomize',()=>openFeature('customize'));bindControl('openBoss',startBossMode);
 bindControl('retry',start);
 bindControl('toMenu',()=>{$('over').classList.add('hidden');$('menu').classList.remove('hidden');state='menu'});
 bindControl('openShop',openShop);bindControl('openPass',()=>openFeature('pass'));bindControl('openAchievements',()=>openFeature('achievements'));bindControl('openSettings',()=>openFeature('settings'));bindControl('openWorlds',()=>openFeature('world'));bindControl('closeFeature',()=>{$('featurePanel').classList.remove('show');$('menu').classList.remove('hidden')});
+bindControl('refreshGlobal',openLeaderboard);
 bindControl('openProfile',()=>openProfile('profile'));bindControl('openLeaderboard',openLeaderboard);bindControl('closeLeaderboard',()=>{$('leaderboardPanel').classList.remove('show');$('menu').classList.remove('hidden')});
 bindControl('closeProfile',()=>{$('profilePanel').classList.remove('show');$('menu').classList.remove('hidden')});
 bindControl('showMissions',()=>openProfile('missions'));
