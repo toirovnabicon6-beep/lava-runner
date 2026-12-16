@@ -547,8 +547,9 @@ const passRewards=Array.from({length:30},(_,i)=>({level:i+1,xp:(i+1)*500,coins:3
   const xp=data.totalScore||0;
   passRewards.forEach(r=>{if(xp>=r.xp&&!data.passClaimed.includes(r.level)){
    data.passClaimed.push(r.level);data.coins+=r.coins;data.totalCoinsEarned=(data.totalCoinsEarned||0)+r.coins;
-   if(r.skin&&!data.premiumOwned.includes(r.skin))data.premiumOwned.push(r.skin);
   }});
+  // Grant newly introduced pass skins to players who had already reached those levels.
+  passRewards.forEach(r=>{if(r.skin&&xp>=r.xp&&!data.premiumOwned.includes(r.skin))data.premiumOwned.push(r.skin)});
  }
 function showFeature(kind){
  $('menu').classList.add('hidden');$('over').classList.add('hidden');$('shop').classList.remove('show');$('profilePanel').classList.remove('show');$('leaderboardPanel').classList.remove('show');$('featurePanel').classList.add('show');
