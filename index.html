@@ -158,60 +158,48 @@ function selectedColor(){
 function drawPlayer(){
  const running=state==='game',x=player.x,y=player.y;
  const grounded=player.y+player.h>=ground-1;
- const phase=running&&grounded?frame*.24:0;
- const stride=running?Math.sin(phase):0;
- const lift=running&&grounded?Math.max(0,Math.cos(phase*2))*2:0;
- const top=y+lift, skin='#c88d6c';
+ const phase=running&&grounded?frame*.20:0;
+ const bounce=running&&grounded?Math.max(0,Math.cos(phase*2))*1.8:0;
+ const top=y+bounce,skin='#c88d6c';
  ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
- // Soft contact shadow
  ctx.save();ctx.globalAlpha=.28;ctx.fillStyle='#05070b';ctx.beginPath();ctx.ellipse(x+20,ground+3,25,5,0,0,Math.PI*2);ctx.fill();ctx.restore();
- // Side-view running legs: feet always point FORWARD (right); legs alternate forward/back.
- function drawLeg(phaseOffset,front){
-  const p=phase+phaseOffset;
-  const swing=Math.sin(p);
-  const liftFoot=Math.max(0,Math.cos(p));
+ // Natural side-view gait: knees and ankles swing together; lifted feet fold back.
+ function leg(offset,front){
+  const p=phase+offset,swing=Math.sin(p),lift=Math.max(0,Math.cos(p));
   const hipX=x+20,hipY=top+43;
-  const kneeX=hipX+swing*9+(front?2:-2);
-  const kneeY=top+54-liftFoot*5;
-  const ankleX=hipX-swing*13;
-  const ankleY=top+65-liftFoot*12;
+  const kneeX=hipX+swing*10+(front?1:-1),kneeY=top+55-lift*2;
+  const ankleX=hipX+swing*16-lift*3,ankleY=top+66-lift*10;
   ctx.strokeStyle=front?'#303543':'#171d2a';ctx.lineWidth=9;
   ctx.beginPath();ctx.moveTo(hipX,hipY);ctx.lineTo(kneeX,kneeY);ctx.lineTo(ankleX,ankleY);ctx.stroke();
-  // Forward-facing sneaker, toe points right on both strides.
-  ctx.fillStyle='#10141e';ctx.beginPath();
-  ctx.moveTo(ankleX-3,ankleY-3);ctx.quadraticCurveTo(ankleX+3,ankleY-5,ankleX+8,ankleY-1);
-  ctx.lineTo(ankleX+14,ankleY+1);ctx.quadraticCurveTo(ankleX+15,ankleY+5,ankleX+9,ankleY+5);
+  ctx.fillStyle='#10141e';ctx.beginPath();ctx.moveTo(ankleX-3,ankleY-3);
+  ctx.quadraticCurveTo(ankleX+2,ankleY-5,ankleX+7,ankleY-2);ctx.lineTo(ankleX+14,ankleY);
+  ctx.quadraticCurveTo(ankleX+16,ankleY+4,ankleX+10,ankleY+5);
   ctx.lineTo(ankleX-3,ankleY+4);ctx.closePath();ctx.fill();
-  ctx.strokeStyle='#aeb7c5';ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(ankleX+1,ankleY+3);ctx.lineTo(ankleX+12,ankleY+3);ctx.stroke();
+  ctx.strokeStyle='#aeb7c5';ctx.lineWidth=1.3;ctx.beginPath();ctx.moveTo(ankleX+1,ankleY+3);ctx.lineTo(ankleX+12,ankleY+3);ctx.stroke();
  }
- drawLeg(Math.PI,false);drawLeg(0,true);
- // Arms swing opposite to the legs along the forward/back axis.
- function drawArm(offset,front){
-  const p=phase+offset, swing=Math.sin(p);
+ leg(Math.PI,false);leg(0,true);
+ // Arms counter-swing against the legs with a stable bent-elbow shape.
+ function arm(offset,front){
+  const p=phase+offset,swing=Math.sin(p);
   const shoulderX=x+20+(front?7:-7),shoulderY=top+26;
-  const elbowX=shoulderX-swing*10;
-  const elbowY=top+36+Math.max(0,Math.cos(p))*2;
-  const handX=elbowX-swing*8;
-  const handY=top+43+Math.max(0,-Math.cos(p))*3;
+  const elbowX=shoulderX-swing*8-4,elbowY=top+36+Math.max(0,Math.cos(p))*1.5;
+  const handX=shoulderX-swing*13-2,handY=top+43+Math.max(0,-Math.cos(p))*2;
   ctx.strokeStyle=front?'#29364d':'#172238';ctx.lineWidth=8;
   ctx.beginPath();ctx.moveTo(shoulderX,shoulderY);ctx.lineTo(elbowX,elbowY);ctx.lineTo(handX,handY);ctx.stroke();
   ctx.strokeStyle='#718098';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(shoulderX,shoulderY+2);ctx.lineTo(elbowX,elbowY+2);ctx.stroke();
   ctx.fillStyle=skin;ctx.beginPath();ctx.ellipse(handX,handY+2,3.4,4,0,0,Math.PI*2);ctx.fill();
  }
- drawArm(0,false);drawArm(Math.PI,true);
- // Padded dark jacket body
+ arm(0,false);arm(Math.PI,true);
  const jacket=ctx.createLinearGradient(x+7,top+19,x+34,top+49);
  jacket.addColorStop(0,'#52617a');jacket.addColorStop(.4,selectedColor());jacket.addColorStop(1,'#101827');
  ctx.fillStyle=jacket;ctx.strokeStyle='#0b1220';ctx.lineWidth=1.5;
  ctx.beginPath();ctx.roundRect(x+8,top+20,25,27,5);ctx.fill();ctx.stroke();
- // Collar, zipper, quilt seams and pocket
  ctx.fillStyle='#d8e0eb';ctx.beginPath();ctx.moveTo(x+14,top+19);ctx.lineTo(x+20,top+25);ctx.lineTo(x+25,top+19);ctx.closePath();ctx.fill();
  ctx.strokeStyle='#aeb8c9';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x+20,top+25);ctx.lineTo(x+20,top+45);ctx.stroke();
  ctx.strokeStyle='rgba(190,204,224,.38)';
  for(let k=0;k<3;k++){ctx.beginPath();ctx.moveTo(x+10,top+29+k*5);ctx.lineTo(x+30,top+31+k*5);ctx.stroke()}
  ctx.fillStyle='#121b2b';ctx.beginPath();ctx.roundRect(x+23,top+27,7,8,2);ctx.fill();
  ctx.fillStyle='#b87850';ctx.fillRect(x+24,top+28,5,2);
- // Neck and right-facing side profile
  ctx.fillStyle=skin;ctx.fillRect(x+17,top+14,8,8);
  ctx.beginPath();ctx.ellipse(x+20,top+10,9,10,0,0,Math.PI*2);ctx.fill();
  ctx.fillStyle='#1b1920';ctx.beginPath();ctx.moveTo(x+11,top+11);ctx.quadraticCurveTo(x+8,top-1,x+19,top-1);ctx.quadraticCurveTo(x+30,top-1,x+29,top+11);ctx.lineTo(x+26,top+7);ctx.quadraticCurveTo(x+19,top+4,x+13,top+9);ctx.closePath();ctx.fill();
