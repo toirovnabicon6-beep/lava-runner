@@ -135,18 +135,28 @@ const premiumItems=[
  {id:'neontrail',name:'NEON VINYL',type:'trail',color:'#19f5e5',desc:'Neon trail effect while running'},
  {id:'lavatrail',name:'LAVA VINYL',type:'trail',color:'#ff4a18',desc:'Lava-colored trail effect'}
 ];
+const scoreRewards=[
+ {id:'magmaskin',score:2000},
+ {id:'angelwings',score:3000},
+ {id:'neonskin',score:4000},
+ {id:'flamewings',score:5000},
+ {id:'shadowSkin',score:6000},
+ {id:'neontrail',score:7000},
+ {id:'lavatrail',score:8000}
+];
+const rewardFor=id=>scoreRewards.find(x=>x.id===id);
 let data={coins:0,best:0,owned:[0],selected:0,premiumOwned:[],equipped:{skin:null,wings:null,trail:null}};
 try{const old=JSON.parse(localStorage.getItem('lavaRunnerSave')||'{}');data={...data,...old};data.owned=Array.isArray(data.owned)?data.owned:[0];data.premiumOwned=Array.isArray(data.premiumOwned)?data.premiumOwned:[];data.equipped={skin:null,wings:null,trail:null,...(data.equipped||{})}}catch(e){}
 const save=()=>{try{localStorage.setItem('lavaRunnerSave',JSON.stringify(data))}catch(e){};updateHUD()};
 function updateHUD(){$('coins').textContent=data.coins;$('best').textContent=data.best;$('shopCoins').textContent=data.coins}
-let state='menu',score=0,runCoins=0,speed=7,frame=0,unlockedMagmaThisRun=false,player={x:115,y:ground-66,w:38,h:66,vy:0},pits=[],money=[],soundOn=false,audio;
+let state='menu',score=0,runCoins=0,speed=7,frame=0,unlockedRewardsThisRun=[],player={x:115,y:ground-66,w:38,h:66,vy:0},pits=[],money=[],soundOn=false,audio;
 const classmateRunSprite=new Image();
 classmateRunSprite.src='classmate-run-cycle.webp?v=3';
 
 function beep(freq=600,dur=.08){if(!soundOn)return;try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();let o=audio.createOscillator(),g=audio.createGain();o.frequency.value=freq;o.connect(g);g.connect(audio.destination);g.gain.value=.045;o.start();o.stop(audio.currentTime+dur)}catch(e){}}
-function start(){state='game';score=0;runCoins=0;speed=7;frame=0;unlockedMagmaThisRun=false;player.y=ground-player.h;player.vy=0;pits=[];money=[];$('menu').classList.add('hidden');$('over').classList.add('hidden');$('shop').classList.remove('show');updateHUD()}
+function start(){state='game';score=0;runCoins=0;speed=7;frame=0;unlockedRewardsThisRun=[];player.y=ground-player.h;player.vy=0;pits=[];money=[];$('menu').classList.add('hidden');$('over').classList.add('hidden');$('shop').classList.remove('show');updateHUD()}
 function jump(){if(state==='game'&&player.y+player.h>=ground-1){player.vy=-17;beep(520)}}
-function end(){state='over';data.best=Math.max(data.best,Math.floor(score));data.coins+=runCoins;save();$('result').textContent=`Score: ${Math.floor(score)} • Coins collected: ${runCoins}${unlockedMagmaThisRun?' • MAGMA skin unlocked!':''}`;$('over').classList.remove('hidden');beep(150,.25)}
+function end(){state='over';data.best=Math.max(data.best,Math.floor(score));data.coins+=runCoins;save();$('result').textContent=`Score: ${Math.floor(score)} • Coins collected: ${runCoins}${unlockedRewardsThisRun.length?' • UNLOCKED: '+unlockedRewardsThisRun.join(', ')+'!':''}`;$('over').classList.remove('hidden');beep(150,.25)}
 function rectHit(a,b){return a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y}
 function selectedColor(){
  const equipped=data.equipped&&data.equipped.skin;
@@ -297,7 +307,7 @@ function draw(){
  ctx.fillStyle='#ffffffed';ctx.font='800 21px system-ui,Arial';ctx.textAlign='left';ctx.shadowColor='#000';ctx.shadowBlur=8;ctx.fillText('SCORE '+Math.floor(score),22,36);ctx.textAlign='right';ctx.fillText('BEST '+data.best,W-22,36);ctx.shadowBlur=0;
 }
 let spawn=430,coinSpawn=650,last=0;
-function tick(t){let dt=Math.min((t-last)/16.67||1,2);last=t;if(state==='game'){frame+=dt;score+=dt/6;let points=Math.floor(score);if(points>=2000&&!data.premiumOwned.includes('magmaskin')){data.premiumOwned.push('magmaskin');unlockedMagmaThisRun=true;save()}speed=Math.min(17,7+Math.floor(points/100));player.vy+=.85*dt;player.y+=player.vy*dt;spawn-=speed*dt;coinSpawn-=speed*dt;
+function tick(t){let dt=Math.min((t-last)/16.67||1,2);last=t;if(state==='game'){frame+=dt;score+=dt/6;let points=Math.floor(score);scoreRewards.forEach(reward=>{if(points>=reward.score&&!data.premiumOwned.includes(reward.id)){data.premiumOwned.push(reward.id);const item=premiumItems.find(x=>x.id===reward.id);if(item)unlockedRewardsThisRun.push(item.name);save()}});speed=Math.min(17,7+Math.floor(points/100));player.vy+=.85*dt;player.y+=player.vy*dt;spawn-=speed*dt;coinSpawn-=speed*dt;
  if(spawn<=0){let w=65+Math.random()*60;pits.push({x:W+20,w});spawn=w+190+Math.random()*230}
  if(coinSpawn<=0){money.push({x:W+20,y:ground-(85+Math.random()*70),r:11});coinSpawn=500+Math.random()*350}
  pits.forEach(p=>p.x-=speed*dt);pits=pits.filter(p=>p.x+p.w>0);money.forEach(m=>m.x-=speed*dt);money=money.filter(m=>m.x>-20);
@@ -312,8 +322,8 @@ function renderShop(){
   regularSkins.forEach((s,i)=>{let owned=data.owned.includes(i),el=document.createElement('div');el.className='skin';el.innerHTML=`<div class="swatch" style="background:${s.color}"></div><b>${s.name}</b><div class="desc">${s.price===0?'FREE':s.price+' COINS'}</div><button data-regular="${i}">${data.selected===i&&!data.equipped.skin?'EQUIPPED':owned?'EQUIP':'BUY'}</button>`;root.appendChild(el)});
   $('shopNote').textContent='Buy colors with coins. Your progress is saved on this device.';
  }else{
-  premiumItems.forEach(item=>{let owned=(serverProfile&&serverProfile.is_owner)||data.premiumOwned.includes(item.id),equipped=Object.values(data.equipped).includes(item.id),el=document.createElement('div');el.className='skin';let visual=item.type==='wings'?'🪽':item.type==='trail'?'✨':'●';el.innerHTML=`<div class="swatch" style="background:${item.color}">${item.type==='skin'?'':visual}</div><b>${item.name}</b><div class="desc">${item.desc}</div><button class="locked" data-premium="${item.id}" ${owned?'':'disabled'}>${equipped?'EQUIPPED':owned?'EQUIP':'⭐ PREMIUM'}</button>`;root.appendChild(el)});
-  $('shopNote').textContent=data.premiumOwned.includes('magmaskin')?'MAGMA unlocked at 2,000 score! Equip it here. Other premium cosmetics remain locked.':'Reach 2,000 score in a run to unlock the MAGMA skin for free. Other premium cosmetics remain locked.';
+  premiumItems.forEach(item=>{let owned=(serverProfile&&serverProfile.is_owner)||data.premiumOwned.includes(item.id),equipped=Object.values(data.equipped).includes(item.id),reward=rewardFor(item.id),el=document.createElement('div');el.className='skin';let visual=item.type==='wings'?'🪽':item.type==='trail'?'✨':'●';el.innerHTML=`<div class="swatch" style="background:${item.color}">${item.type==='skin'?'':visual}</div><b>${item.name}</b><div class="desc">${item.desc}<br>${reward?'FREE AT '+reward.score.toLocaleString('en-US')+' SCORE':'PREMIUM ITEM'}</div><button class="locked" data-premium="${item.id}" ${owned?'':'disabled'}>${equipped?'EQUIPPED':owned?'EQUIP':'🔒 '+(reward?reward.score.toLocaleString('en-US')+' SCORE':'PREMIUM')}</button>`;root.appendChild(el)});
+  $('shopNote').textContent='Earn premium rewards for free by reaching score milestones. Each reward stays unlocked on this device. Premium purchases can be offered separately.';
  }
  root.querySelectorAll('[data-regular]').forEach(btn=>btn.onclick=()=>{let i=Number(btn.dataset.regular),s=regularSkins[i];if(data.owned.includes(i)){data.selected=i;data.equipped.skin=null}else if(data.coins>=s.price){data.coins-=s.price;data.owned.push(i);data.selected=i;data.equipped.skin=null}else{btn.textContent='NOT ENOUGH COINS';return}save();renderShop()});
  root.querySelectorAll('[data-premium]').forEach(btn=>btn.onclick=()=>{let item=premiumItems.find(v=>v.id===btn.dataset.premium);if(!item||!data.premiumOwned.includes(item.id))return;data.equipped[item.type]=item.id;save();renderShop()});
