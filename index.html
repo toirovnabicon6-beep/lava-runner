@@ -46,6 +46,13 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .locked{background:#252b3a;border:1px solid #59627a;box-shadow:none}
 .note{font-size:11px;color:#aab2c2;text-align:center;line-height:1.4;margin:12px 3px}
 @media(max-width:430px){body{padding:8px}.stats{gap:5px}.stat{padding:7px}.stat b{font-size:17px}.foot{font-size:10px}.skins{grid-template-columns:1fr 1fr}.shop{padding:10px}}
+
+.fullscreen-btn{background:linear-gradient(145deg,#283247,#171e2c);border:1px solid #ffffff25;box-shadow:none;padding:8px 12px;font-size:11px}
+.app:fullscreen,.app.pseudo-fullscreen{width:100vw;height:100dvh;max-width:none;padding:10px;display:flex;flex-direction:column;justify-content:flex-start;background:radial-gradient(ellipse at 50% 0%,#38202a 0%,#171522 42%,#080b13 100%)}
+.app:fullscreen .stage,.app.pseudo-fullscreen .stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+.app:fullscreen canvas,.app.pseudo-fullscreen canvas{width:100%;height:100%;aspect-ratio:auto;object-fit:contain}
+.app:fullscreen .shop,.app.pseudo-fullscreen .shop{z-index:3}
+
 </style>
 </head>
 <body>
@@ -78,7 +85,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
     </div>
   </div>
 </div>
-<div class="foot"><span>Tap the game area or press SPACE to jump</span><button class="sound" id="sound">SOUND: OFF</button></div>
+<div class="foot"><span>Tap the game area or press SPACE to jump</span><div class="actions"><button class="fullscreen-btn" id="fullscreen">⛶ FULLSCREEN</button><button class="sound" id="sound">SOUND: OFF</button></div></div>
 </main>
 <script>
 (()=>{
@@ -168,6 +175,9 @@ function draw(){
  let sky=ctx.createLinearGradient(0,0,0,H);
  sky.addColorStop(0,'#101725');sky.addColorStop(.38,'#34303b');sky.addColorStop(.67,'#754137');sky.addColorStop(1,'#d66a38');
  ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+ // Warm sun glow behind the volcanic skyline
+ let sunGlow=ctx.createRadialGradient(690,175,8,690,175,190);sunGlow.addColorStop(0,"#ffb45b55");sunGlow.addColorStop(.38,"#f36b3b22");sunGlow.addColorStop(1,"#f36b3b00");ctx.fillStyle=sunGlow;ctx.fillRect(470,0,440,ground);
+ ctx.save();ctx.globalAlpha=.78;ctx.shadowColor="#ff9c55";ctx.shadowBlur=28;ctx.fillStyle="#ffb56b";ctx.beginPath();ctx.arc(710,142,27,0,Math.PI*2);ctx.fill();ctx.restore();
  // Smoke columns drifting above the volcano
  for(let i=0;i<7;i++){
   let sx=570+i*19+Math.sin(frame*.006+i)*13, sy=100-i*22;
@@ -243,6 +253,8 @@ function draw(){
   ctx.fillStyle='#754817';ctx.font='bold 12px Georgia';ctx.textAlign='center';ctx.fillText('$',m.x,m.y+4);ctx.restore();
  });
  if(state==='game'||state==='over')drawPlayer();
+ // Floating embers add depth and motion to the volcanic atmosphere
+ for(let i=0;i<34;i++){let ex=(i*137-frame*(.28+(i%4)*.09)+W*3)%(W+20),ey=(i*71-frame*(.42+(i%5)*.07)+H*4)%(H+20);let pulse=.35+.45*(.5+.5*Math.sin(frame*.035+i));ctx.save();ctx.globalAlpha=pulse;ctx.fillStyle=i%3===0?"#ffd27a":"#ff7138";ctx.shadowColor="#ff5728";ctx.shadowBlur=8;ctx.beginPath();ctx.arc(ex,ey,1+(i%3)*.55,0,Math.PI*2);ctx.fill();ctx.restore()}
  // Minimal readable HUD
  ctx.fillStyle='#ffffffed';ctx.font='800 21px system-ui,Arial';ctx.textAlign='left';ctx.shadowColor='#000';ctx.shadowBlur=8;ctx.fillText('SCORE '+Math.floor(score),22,36);ctx.textAlign='right';ctx.fillText('BEST '+data.best,W-22,36);ctx.shadowBlur=0;
 }
@@ -276,6 +288,22 @@ $('closeShop').onclick=()=>{$('shop').classList.remove('show');$('menu').classLi
 $('coinsTab').onclick=()=>{shopMode='coins';$('coinsTab').classList.add('active');$('premiumTab').classList.remove('active');renderShop()};
 $('premiumTab').onclick=()=>{shopMode='premium';$('premiumTab').classList.add('active');$('coinsTab').classList.remove('active');renderShop()};
 $('sound').onclick=()=>{soundOn=!soundOn;$('sound').textContent='SOUND: '+(soundOn?'ON':'OFF')};
+async function toggleFullscreen(){
+ const app=document.querySelector('.app');
+ try{
+  if(document.fullscreenElement||document.webkitFullscreenElement){
+   if(document.exitFullscreen)await document.exitFullscreen();else if(document.webkitExitFullscreen)document.webkitExitFullscreen();
+   app.classList.remove('pseudo-fullscreen');
+  }else if(app.requestFullscreen){await app.requestFullscreen();}
+  else if(app.webkitRequestFullscreen){app.webkitRequestFullscreen();}
+  else{app.classList.toggle('pseudo-fullscreen');}
+ }catch(e){app.classList.toggle('pseudo-fullscreen');}
+ const active=!!(document.fullscreenElement||document.webkitFullscreenElement||app.classList.contains('pseudo-fullscreen'));
+ $('fullscreen').textContent=active?'⛶ EXIT FULLSCREEN':'⛶ FULLSCREEN';
+ if(tg&&active)tg.expand();
+}
+$('fullscreen').onclick=toggleFullscreen;
+document.addEventListener('fullscreenchange',()=>{$('fullscreen').textContent=document.fullscreenElement?'⛶ EXIT FULLSCREEN':'⛶ FULLSCREEN'});
 function fillGrantOptions(){
  const select=$('grantSkinId');
  select.innerHTML='';
