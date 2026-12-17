@@ -560,25 +560,7 @@ function draw(){
   }
   ctx.restore();
 
-  // PHOTOGRAPHIC-STYLE CITY PASS: perspective boulevard and detailed architecture.
-  // Every street object uses worldScroll, so it travels with the ground at identical speed.
-  const roadTop=ground-108, roadBottom=ground+2, center=W*.5;
-  const roadGrad=ctx.createLinearGradient(0,roadTop,0,roadBottom);
-  roadGrad.addColorStop(0,'#48515a');roadGrad.addColorStop(1,'#202832');
-  ctx.fillStyle=roadGrad;ctx.beginPath();ctx.moveTo(center-18,roadTop);ctx.lineTo(center+18,roadTop);ctx.lineTo(W*.91,roadBottom);ctx.lineTo(W*.09,roadBottom);ctx.closePath();ctx.fill();
-  // Raised sidewalks and curb stones.
-  ctx.fillStyle='#b9b4a6';ctx.beginPath();ctx.moveTo(center-25,roadTop);ctx.lineTo(center-18,roadTop);ctx.lineTo(W*.09,roadBottom);ctx.lineTo(0,roadBottom);ctx.closePath();ctx.fill();
-  ctx.beginPath();ctx.moveTo(center+18,roadTop);ctx.lineTo(center+25,roadTop);ctx.lineTo(W,roadBottom);ctx.lineTo(W*.91,roadBottom);ctx.closePath();ctx.fill();
-  ctx.strokeStyle='#e5d6b7';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(center-18,roadTop);ctx.lineTo(W*.09,roadBottom);ctx.moveTo(center+18,roadTop);ctx.lineTo(W*.91,roadBottom);ctx.stroke();
-  // Perspective lane markings, moving in sync with the world.
-  for(let i=0;i<8;i++){
-   const t=((i*54-worldScroll*.85)%432+432)%432/432;
-   const y=roadTop+Math.pow(t,1.55)*(roadBottom-roadTop);
-   const half=2+t*5;
-   ctx.fillStyle='#e8e4d5';ctx.globalAlpha=.22+t*.48;
-   ctx.fillRect(center-half,y,half*2,1+t*4);
-  }
-  ctx.globalAlpha=1;
+  // Keep the city skyline and architecture without the extra background road.
   // Close-up architecture: layered stone/concrete facades, real window rhythm,
   // recessed balconies, cornices, roof equipment and warm reflected light.
   const streetBlocks=[
