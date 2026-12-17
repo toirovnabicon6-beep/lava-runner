@@ -389,7 +389,7 @@ function draw(){
  }else if(data.biome==='city'){
   // DUSHANBE REALISTIC CITY PASS: layered boulevard skyline, glass towers,
   // residential blocks, landscaped public space and recognisable civic forms.
-  const cityShift=worldScroll, farShift=cityShift, midShift=cityShift, nearShift=cityShift;
+  const cityShift=worldScroll, farShift=worldScroll*0.20, midShift=worldScroll*0.48, nearShift=worldScroll;
   // Pale mountain ridge behind the city, inspired by the Hissar range.
   const ridge=ctx.createLinearGradient(0,ground-245,0,ground);
   ridge.addColorStop(0,'#8799ad');ridge.addColorStop(1,'#52677d');
@@ -425,7 +425,7 @@ function draw(){
    {x:514,w:66,h:166,c:'#668394',top:13},{x:700,w:82,h:204,c:'#7998a5',top:27}
   ];
   towers.forEach((b,i)=>{
-   const period=W+b.w+80;const x=((b.x-cityShift)%period+period)%period-b.w;
+   const period=W+b.w+80;const x=((b.x-midShift)%period+period)%period-b.w;
    const grad=ctx.createLinearGradient(x,0,x+b.w,0);
    grad.addColorStop(0,'#435e70');grad.addColorStop(.28,b.c);grad.addColorStop(.72,'#c2d2d1');grad.addColorStop(1,'#526e7d');
    ctx.fillStyle=grad;ctx.fillRect(x,ground-b.h,b.w,b.h);
@@ -441,46 +441,46 @@ function draw(){
   });
   // Landmark-inspired civic buildings on a distant boulevard.
   // Monument of Ismoili Somoni: broad stepped plinth and gilded crown silhouette.
-  const mx=((385-cityShift)%(W+100)+(W+100))%(W+100)-50,base=ground-8;
+  const mx=((385-midShift)%(W+100)+(W+100))%(W+100)-50,base=ground-8;
   ctx.fillStyle='#756a55';ctx.fillRect(mx-27,base-14,54,14);
   ctx.fillStyle='#c5a66b';ctx.fillRect(mx-17,base-75,34,61);
   ctx.fillStyle='#e0c58a';ctx.fillRect(mx-12,base-88,24,13);
   ctx.fillStyle='#d8bd7d';ctx.beginPath();ctx.moveTo(mx-16,base-88);ctx.lineTo(mx,base-111);ctx.lineTo(mx+16,base-88);ctx.closePath();ctx.fill();
   ctx.fillStyle='#f0d69a';ctx.fillRect(mx-3,base-121,6,10);
   // National-library-like low civic facade with a stepped roofline.
-  const lx=((78-cityShift)%(W+190)+(W+190))%(W+190)-90,ly=ground-112;
+  const lx=((78-midShift)%(W+190)+(W+190))%(W+190)-90,ly=ground-112;
   ctx.fillStyle='#c2bba8';ctx.fillRect(lx,ly+25,150,87);
   ctx.fillStyle='#8f9b9d';ctx.fillRect(lx+12,ly+13,126,13);
   ctx.fillStyle='#e1d4b7';ctx.beginPath();ctx.moveTo(lx+3,ly+14);ctx.lineTo(lx+75,ly-2);ctx.lineTo(lx+147,ly+14);ctx.closePath();ctx.fill();
   for(let j=0;j<8;j++){ctx.fillStyle=j%2?'#637f89':'#d8e2dc';ctx.fillRect(lx+13+j*17,ly+37,10,66)}
   ctx.fillStyle='#6d7e7f';ctx.fillRect(lx+69,ly+75,13,37);
   // Palace-style domed civic silhouette, kept behind the street layer.
-  const px=((600-cityShift)%(W+210)+(W+210))%(W+210)-100,py=ground-103;
+  const px=((600-midShift)%(W+210)+(W+210))%(W+210)-100,py=ground-103;
   ctx.fillStyle='#b5aa91';ctx.fillRect(px,py+36,174,67);
   ctx.fillStyle='#ded1b5';ctx.beginPath();ctx.ellipse(px+87,py+37,69,34,0,Math.PI,Math.PI*2);ctx.fill();
   ctx.fillStyle='#8d9a9a';ctx.fillRect(px+82,py-7,10,12);
   for(let j=0;j<7;j++){ctx.fillStyle='#e9ddc4';ctx.fillRect(px+10+j*23,py+47,8,56)}
   // Additional Tajikistan landmarks, moving at exactly the road's scroll speed.
   // Kokhi Navruz-inspired turquoise dome and arched facade.
-  const kx=((170-cityShift)%(W+250)+(W+250))%(W+250)-125,ky=ground-92;
+  const kx=((170-midShift)%(W+250)+(W+250))%(W+250)-125,ky=ground-92;
   ctx.fillStyle='#b9b7a6';ctx.fillRect(kx,ky+38,150,54);
   ctx.fillStyle='#d9c9a7';ctx.beginPath();ctx.ellipse(kx+75,ky+39,54,34,0,Math.PI,Math.PI*2);ctx.fill();
   ctx.fillStyle='#4d9b9a';ctx.fillRect(kx+69,ky-2,12,12);
   ctx.fillStyle='#e8dfc9';for(let j=0;j<5;j++)ctx.fillRect(kx+13+j*29,ky+49,13,43);
   // Hisor Fortress-inspired ochre gate towers and crenellated wall.
-  const hx=((805-cityShift)%(W+220)+(W+220))%(W+220)-110,hy=ground-76;
+  const hx=((805-midShift)%(W+220)+(W+220))%(W+220)-110,hy=ground-76;
   ctx.fillStyle='#a77c50';ctx.fillRect(hx,hy+31,126,45);
   ctx.fillStyle='#c49a65';ctx.fillRect(hx+7,hy-12,24,43);ctx.fillRect(hx+95,hy-12,24,43);
   ctx.fillStyle='#8b633f';ctx.fillRect(hx+45,hy+43,36,33);
   for(let j=0;j<7;j++)ctx.fillRect(hx+j*19,hy+24,10,8);
   // National Museum-inspired modern stepped facade.
-  const nx=((1010-cityShift)%(W+210)+(W+210))%(W+210)-105,ny=ground-106;
+  const nx=((1010-midShift)%(W+210)+(W+210))%(W+210)-105,ny=ground-106;
   ctx.fillStyle='#c4c8c3';ctx.fillRect(nx,ny+25,128,81);
   ctx.fillStyle='#e3e5dc';ctx.fillRect(nx+13,ny+12,102,13);
   ctx.fillStyle='#aab9bb';ctx.fillRect(nx+22,ny+38,84,5);
   for(let j=0;j<6;j++)ctx.fillRect(nx+15+j*18,ny+53,8,53);
   // Tajik tricolour flag, gently animated.
-  const poleX=((470-cityShift)%(W+100)+(W+100))%(W+100)-50;ctx.strokeStyle='#d9e0e2';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(poleX,ground-8);ctx.lineTo(poleX,ground-190);ctx.stroke();
+  const poleX=((470-midShift)%(W+100)+(W+100))%(W+100)-50;ctx.strokeStyle='#d9e0e2';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(poleX,ground-8);ctx.lineTo(poleX,ground-190);ctx.stroke();
   const wave=Math.sin(frame*.045)*3;
   ctx.fillStyle='#d84b54';ctx.beginPath();ctx.moveTo(poleX+3,ground-185);ctx.quadraticCurveTo(poleX+31,ground-189+wave,poleX+63,ground-183);ctx.lineTo(poleX+63,ground-173);ctx.quadraticCurveTo(poleX+31,ground-179+wave,poleX+3,ground-175);ctx.fill();
   ctx.fillStyle='#f5f0df';ctx.fillRect(poleX+3,ground-175,60,10);
@@ -512,7 +512,7 @@ function draw(){
   }
   // Fine facade joints, balcony rails and reflected sunlight on the middle buildings.
   for(let i=0;i<9;i++){
-   const bx=i*112-((midShift)%112),bh=72+(i*47)%110,bw=86;
+   const bx=i*112-((farShift)%112),bh=72+(i*47)%110,bw=86;
    if(bx>W+5||bx+bw<0)continue;
    ctx.save();
    ctx.globalAlpha=.22;ctx.strokeStyle='#f4e8cf';ctx.lineWidth=1;
