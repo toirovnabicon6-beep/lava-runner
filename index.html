@@ -255,12 +255,12 @@ function updateDaily(id,value){
 
 const save=()=>{try{localStorage.setItem('lavaRunnerSave',JSON.stringify(data))}catch(e){};updateHUD()};
 function updateHUD(){$('coins').textContent=data.coins;$('best').textContent=data.best;$('shopCoins').textContent=data.coins}
-let state='menu',score=0,runCoins=0,speed=7,frame=0,jumpCount=0,continueUsed=false,eventFrames=0,activeEvent='',nextSecretEvent=900,unlockedRewardsThisRun=[],nextEruptionScore=500,eruption={age:999,particles:[]},player={x:115,y:ground-66,w:38,h:66,vy:0},pits=[],money=[],powerups=[],powerEffects={magnet:0,shield:0,boost:0,double:0},powerSpawn=800,weatherFlash=0,weatherType=0,nextWeatherFrame=720,soundOn=false,audio;
+let state='menu',score=0,runCoins=0,speed=7,frame=0,worldScroll=0,jumpCount=0,continueUsed=false,eventFrames=0,activeEvent='',nextSecretEvent=900,unlockedRewardsThisRun=[],nextEruptionScore=500,eruption={age:999,particles:[]},player={x:115,y:ground-66,w:38,h:66,vy:0},pits=[],money=[],powerups=[],powerEffects={magnet:0,shield:0,boost:0,double:0},powerSpawn=800,weatherFlash=0,weatherType=0,nextWeatherFrame=720,soundOn=false,audio;
 const classmateRunSprite=new Image();
 classmateRunSprite.src='classmate-run-cycle.webp?v=3';
 
 function beep(freq=600,dur=.08){if(!soundOn)return;try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();let o=audio.createOscillator(),g=audio.createGain();o.frequency.value=freq;o.connect(g);g.connect(audio.destination);g.gain.value=.045;o.start();o.stop(audio.currentTime+dur)}catch(e){}}
-function start(){ensureDaily();state='game';score=0;runCoins=0;speed=7;frame=0;jumpCount=0;continueUsed=false;eventFrames=0;activeEvent='';nextSecretEvent=900;$('continueRun').style.display='none';unlockedRewardsThisRun=[];nextEruptionScore=500;eruption={age:999,particles:[]};player.y=ground-player.h;player.vy=0;pits=[];money=[];powerups=[];powerEffects={magnet:0,shield:0,boost:0,double:0};powerSpawn=650+Math.random()*400;bossTimer=0;nextBossScore=1500;bossNotice=0;$('menu').classList.add('hidden');$('leaderboardPanel').classList.remove('show');$('over').classList.add('hidden');$('shop').classList.remove('show');updateHUD()}
+function start(){ensureDaily();state='game';score=0;runCoins=0;speed=7;frame=0;worldScroll=0;jumpCount=0;continueUsed=false;eventFrames=0;activeEvent='';nextSecretEvent=900;$('continueRun').style.display='none';unlockedRewardsThisRun=[];nextEruptionScore=500;eruption={age:999,particles:[]};player.y=ground-player.h;player.vy=0;pits=[];money=[];powerups=[];powerEffects={magnet:0,shield:0,boost:0,double:0};powerSpawn=650+Math.random()*400;bossTimer=0;nextBossScore=1500;bossNotice=0;$('menu').classList.add('hidden');$('leaderboardPanel').classList.remove('show');$('over').classList.add('hidden');$('shop').classList.remove('show');updateHUD()}
 function jump(){if(state!=='game')return;const grounded=player.y+player.h>=ground-1;if(grounded)jumpCount=0;const maxJumps=(data.abilityLevels.doubleJump||0)>0?2:1;if(jumpCount<maxJumps){player.vy=jumpCount===0?-17:-15;jumpCount++;beep(jumpCount===2?680:520)}}
 function continueRun(){if(state!=='over'||continueUsed)return;continueUsed=true;state='game';$('over').classList.add('hidden');$('continueRun').style.display='none';pits=pits.filter(p=>p.x>player.x+player.w+90);player.y=ground-player.h;player.vy=0;jumpCount=0;powerEffects.shield=180;updatePowerHUD();beep(720,.15)}
 function claimDailyChest(){ensureDaily();if(data.chestClaimed===todayKey())return;const reward=50+Math.floor(Math.random()*51);data.chestClaimed=todayKey();data.coins+=reward;data.totalCoinsEarned=(data.totalCoinsEarned||0)+reward;save();alert('DAILY CHEST OPENED! You received '+reward+' coins.');renderProfile()}
@@ -389,7 +389,7 @@ function draw(){
  }else if(data.biome==='city'){
   // DUSHANBE REALISTIC CITY PASS: layered boulevard skyline, glass towers,
   // residential blocks, landscaped public space and recognisable civic forms.
-  const farShift=(frame*.10)%260, midShift=(frame*.28)%210, nearShift=(frame*.62)%170;
+  const farShift=(frame*.10)%260, cityShift=worldScroll, midShift=cityShift, nearShift=cityShift;
   // Pale mountain ridge behind the city, inspired by the Hissar range.
   const ridge=ctx.createLinearGradient(0,ground-245,0,ground);
   ridge.addColorStop(0,'#8799ad');ridge.addColorStop(1,'#52677d');
@@ -425,7 +425,7 @@ function draw(){
    {x:514,w:66,h:166,c:'#668394',top:13},{x:700,w:82,h:204,c:'#7998a5',top:27}
   ];
   towers.forEach((b,i)=>{
-   const x=b.x-midShift*.45;
+   const period=W+b.w+80;const x=((b.x-cityShift)%period+period)%period-b.w;
    const grad=ctx.createLinearGradient(x,0,x+b.w,0);
    grad.addColorStop(0,'#435e70');grad.addColorStop(.28,b.c);grad.addColorStop(.72,'#c2d2d1');grad.addColorStop(1,'#526e7d');
    ctx.fillStyle=grad;ctx.fillRect(x,ground-b.h,b.w,b.h);
@@ -441,27 +441,46 @@ function draw(){
   });
   // Landmark-inspired civic buildings on a distant boulevard.
   // Monument of Ismoili Somoni: broad stepped plinth and gilded crown silhouette.
-  const mx=385,base=ground-8;
+  const mx=((385-cityShift)%(W+100)+(W+100))%(W+100)-50,base=ground-8;
   ctx.fillStyle='#756a55';ctx.fillRect(mx-27,base-14,54,14);
   ctx.fillStyle='#c5a66b';ctx.fillRect(mx-17,base-75,34,61);
   ctx.fillStyle='#e0c58a';ctx.fillRect(mx-12,base-88,24,13);
   ctx.fillStyle='#d8bd7d';ctx.beginPath();ctx.moveTo(mx-16,base-88);ctx.lineTo(mx,base-111);ctx.lineTo(mx+16,base-88);ctx.closePath();ctx.fill();
   ctx.fillStyle='#f0d69a';ctx.fillRect(mx-3,base-121,6,10);
   // National-library-like low civic facade with a stepped roofline.
-  const lx=78,ly=ground-112;
+  const lx=((78-cityShift)%(W+190)+(W+190))%(W+190)-90,ly=ground-112;
   ctx.fillStyle='#c2bba8';ctx.fillRect(lx,ly+25,150,87);
   ctx.fillStyle='#8f9b9d';ctx.fillRect(lx+12,ly+13,126,13);
   ctx.fillStyle='#e1d4b7';ctx.beginPath();ctx.moveTo(lx+3,ly+14);ctx.lineTo(lx+75,ly-2);ctx.lineTo(lx+147,ly+14);ctx.closePath();ctx.fill();
   for(let j=0;j<8;j++){ctx.fillStyle=j%2?'#637f89':'#d8e2dc';ctx.fillRect(lx+13+j*17,ly+37,10,66)}
   ctx.fillStyle='#6d7e7f';ctx.fillRect(lx+69,ly+75,13,37);
   // Palace-style domed civic silhouette, kept behind the street layer.
-  const px=600,py=ground-103;
+  const px=((600-cityShift)%(W+210)+(W+210))%(W+210)-100,py=ground-103;
   ctx.fillStyle='#b5aa91';ctx.fillRect(px,py+36,174,67);
   ctx.fillStyle='#ded1b5';ctx.beginPath();ctx.ellipse(px+87,py+37,69,34,0,Math.PI,Math.PI*2);ctx.fill();
   ctx.fillStyle='#8d9a9a';ctx.fillRect(px+82,py-7,10,12);
   for(let j=0;j<7;j++){ctx.fillStyle='#e9ddc4';ctx.fillRect(px+10+j*23,py+47,8,56)}
+  // Additional Tajikistan landmarks, moving at exactly the road's scroll speed.
+  // Kokhi Navruz-inspired turquoise dome and arched facade.
+  const kx=((170-cityShift)%(W+250)+(W+250))%(W+250)-125,ky=ground-92;
+  ctx.fillStyle='#b9b7a6';ctx.fillRect(kx,ky+38,150,54);
+  ctx.fillStyle='#d9c9a7';ctx.beginPath();ctx.ellipse(kx+75,ky+39,54,34,0,Math.PI,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#4d9b9a';ctx.fillRect(kx+69,ky-2,12,12);
+  ctx.fillStyle='#e8dfc9';for(let j=0;j<5;j++)ctx.fillRect(kx+13+j*29,ky+49,13,43);
+  // Hisor Fortress-inspired ochre gate towers and crenellated wall.
+  const hx=((805-cityShift)%(W+220)+(W+220))%(W+220)-110,hy=ground-76;
+  ctx.fillStyle='#a77c50';ctx.fillRect(hx,hy+31,126,45);
+  ctx.fillStyle='#c49a65';ctx.fillRect(hx+7,hy-12,24,43);ctx.fillRect(hx+95,hy-12,24,43);
+  ctx.fillStyle='#8b633f';ctx.fillRect(hx+45,hy+43,36,33);
+  for(let j=0;j<7;j++)ctx.fillRect(hx+j*19,hy+24,10,8);
+  // National Museum-inspired modern stepped facade.
+  const nx=((1010-cityShift)%(W+210)+(W+210))%(W+210)-105,ny=ground-106;
+  ctx.fillStyle='#c4c8c3';ctx.fillRect(nx,ny+25,128,81);
+  ctx.fillStyle='#e3e5dc';ctx.fillRect(nx+13,ny+12,102,13);
+  ctx.fillStyle='#aab9bb';ctx.fillRect(nx+22,ny+38,84,5);
+  for(let j=0;j<6;j++)ctx.fillRect(nx+15+j*18,ny+53,8,53);
   // Tajik tricolour flag, gently animated.
-  const poleX=470;ctx.strokeStyle='#d9e0e2';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(poleX,ground-8);ctx.lineTo(poleX,ground-190);ctx.stroke();
+  const poleX=((470-cityShift)%(W+100)+(W+100))%(W+100)-50;ctx.strokeStyle='#d9e0e2';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(poleX,ground-8);ctx.lineTo(poleX,ground-190);ctx.stroke();
   const wave=Math.sin(frame*.045)*3;
   ctx.fillStyle='#d84b54';ctx.beginPath();ctx.moveTo(poleX+3,ground-185);ctx.quadraticCurveTo(poleX+31,ground-189+wave,poleX+63,ground-183);ctx.lineTo(poleX+63,ground-173);ctx.quadraticCurveTo(poleX+31,ground-179+wave,poleX+3,ground-175);ctx.fill();
   ctx.fillStyle='#f5f0df';ctx.fillRect(poleX+3,ground-175,60,10);
@@ -477,7 +496,7 @@ function draw(){
   }
   // Roadside lamps and low landscaped median.
   for(let i=0;i<5;i++){
-   const x=i*205-((nearShift*.8)%205)+105;
+   const x=i*205-((nearShift)%205)+105;
    ctx.strokeStyle='#586c70';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x,ground-8);ctx.lineTo(x,ground-83);ctx.lineTo(x+17,ground-89);ctx.stroke();
    ctx.fillStyle='#fff1c4';ctx.shadowColor='#ffe0a0';ctx.shadowBlur=12;ctx.beginPath();ctx.arc(x+17,ground-89,4,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
   }
@@ -493,7 +512,7 @@ function draw(){
   }
   // Fine facade joints, balcony rails and reflected sunlight on the middle buildings.
   for(let i=0;i<9;i++){
-   const bx=i*112-((midShift*.55)%112),bh=72+(i*47)%110,bw=86;
+   const bx=i*112-((midShift)%112),bh=72+(i*47)%110,bw=86;
    if(bx>W+5||bx+bw<0)continue;
    ctx.save();
    ctx.globalAlpha=.22;ctx.strokeStyle='#f4e8cf';ctx.lineWidth=1;
@@ -508,7 +527,7 @@ function draw(){
   }
   // A tree-lined planted median with layered foliage and small flower beds.
   for(let i=0;i<7;i++){
-   const x=i*151-((nearShift*1.15)%151)+70,y=ground-19;
+   const x=i*151-((nearShift)%151)+70,y=ground-19;
    ctx.fillStyle='#6b5948';ctx.fillRect(x-2,y-31,5,32);
    for(let k=0;k<5;k++){
     const a=k*Math.PI*2/5;
@@ -520,7 +539,7 @@ function draw(){
   }
   // Small moving city traffic silhouettes on the boulevard, behind the runner.
   for(let i=0;i<3;i++){
-   const x=((i*345-frame*(1.25+i*.18)+W*3)%(W+150))-75;
+   const x=((i*345-cityShift+W*3)%(W+150))-75;
    const y=ground-25-(i%2)*5,w=48+(i%2)*12;
    ctx.save();ctx.globalAlpha=.84;
    ctx.fillStyle='#273b4a';ctx.beginPath();ctx.moveTo(x+4,y);ctx.lineTo(x+12,y-12);ctx.lineTo(x+w-12,y-12);ctx.lineTo(x+w,y);ctx.closePath();ctx.fill();
@@ -618,7 +637,7 @@ function draw(){
  ctx.save();ctx.shadowColor=groundTheme.edge;ctx.shadowBlur=13;ctx.globalAlpha=.68;ctx.fillStyle=groundTheme.edge;ctx.fillRect(0,ground-2,W,2);ctx.restore();
  // Large irregular basalt / pavement plates with beveled edges.
  for(let i=-1;i<13;i++){
-  const drift=(frame*speed)%112, x=i*112-drift;
+  const drift=worldScroll%112, x=i*112-drift;
   const y=ground+14+(i%3)*5, w=92+(i%3)*9, h=34+(i%2)*10;
   ctx.fillStyle=groundTheme.shadow;ctx.beginPath();ctx.moveTo(x+3,y+8);ctx.lineTo(x+16,y);ctx.lineTo(x+w-12,y+4);ctx.lineTo(x+w,y+17);ctx.lineTo(x+w-8,y+h);ctx.lineTo(x+8,y+h-3);ctx.closePath();ctx.fill();
   ctx.fillStyle=groundTheme.plate;ctx.globalAlpha=.56;ctx.beginPath();ctx.moveTo(x+5,y+7);ctx.lineTo(x+18,y+2);ctx.lineTo(x+w-15,y+6);ctx.lineTo(x+w-5,y+17);ctx.lineTo(x+10,y+h-7);ctx.closePath();ctx.fill();ctx.globalAlpha=1;
@@ -629,14 +648,14 @@ function draw(){
  }
  // Smaller stones and gravel add scale and depth.
  for(let i=0;i<58;i++){
-  const x=((i*83+17-frame*speed)%W+W)%W, y=ground+23+(i*31)%(Math.max(25,H-ground-28)), r=1.5+(i%4)*1.25;
+  const x=((i*83+17-worldScroll)%W+W)%W, y=ground+23+(i*31)%(Math.max(25,H-ground-28)), r=1.5+(i%4)*1.25;
   ctx.fillStyle=i%3===0?groundTheme.plate:i%3===1?groundTheme.shadow:groundTheme.mid;
   ctx.beginPath();ctx.moveTo(x-r,y);ctx.lineTo(x-r*.25,y-r*.8);ctx.lineTo(x+r,y-r*.2);ctx.lineTo(x+r*.55,y+r*.6);ctx.lineTo(x-r*.8,y+r*.35);ctx.closePath();ctx.fill();
   if(i%5===0){ctx.fillStyle=groundTheme.edge;ctx.globalAlpha=.35;ctx.fillRect(x-r*.3,y-r*.2,2,1);ctx.globalAlpha=1}
  }
  // Cracks and glowing seams scroll with the terrain.
  for(let i=0;i<15;i++){
-  const x=((i*97-frame*speed)%(W+70)+(W+70))%(W+70), y=ground+18+(i*23)%Math.max(24,H-ground-24);
+  const x=((i*97-worldScroll)%(W+70)+(W+70))%(W+70), y=ground+18+(i*23)%Math.max(24,H-ground-24);
   ctx.strokeStyle=groundTheme.crack;ctx.globalAlpha=data.biome==='volcano'?.5:.28;ctx.lineWidth=i%4===0?2:1;
   ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+7,y+4);ctx.lineTo(x+14,y+1);ctx.lineTo(x+21,y+10);ctx.lineTo(x+29,y+12);ctx.stroke();
  }
@@ -644,15 +663,15 @@ function draw(){
  // Biome-specific surface details.
  if(data.biome==='volcano'){
   ctx.save();ctx.globalAlpha=.52;ctx.shadowColor='#ff4b1b';ctx.shadowBlur=9;ctx.strokeStyle='#ff6b32';ctx.lineWidth=2;
-  for(let i=0;i<7;i++){const x=((i*151-frame*speed)%(W+60)+(W+60))%(W+60);ctx.beginPath();ctx.moveTo(x,ground+4);ctx.lineTo(x+9,ground+16);ctx.lineTo(x+4,ground+27);ctx.stroke()}
+  for(let i=0;i<7;i++){const x=((i*151-worldScroll)%(W+60)+(W+60))%(W+60);ctx.beginPath();ctx.moveTo(x,ground+4);ctx.lineTo(x+9,ground+16);ctx.lineTo(x+4,ground+27);ctx.stroke()}
   ctx.restore();
  }else if(data.biome==='ice'){
   ctx.save();ctx.globalAlpha=.62;ctx.strokeStyle='#e4fbff';ctx.lineWidth=1.4;
-  for(let i=0;i<9;i++){const x=((i*113-frame*speed)%(W+30)+(W+30))%(W+30);ctx.beginPath();ctx.moveTo(x,ground+8);ctx.lineTo(x+8,ground+23);ctx.lineTo(x+20,ground+31);ctx.moveTo(x+8,ground+23);ctx.lineTo(x+2,ground+35);ctx.stroke()}
+  for(let i=0;i<9;i++){const x=((i*113-worldScroll)%(W+30)+(W+30))%(W+30);ctx.beginPath();ctx.moveTo(x,ground+8);ctx.lineTo(x+8,ground+23);ctx.lineTo(x+20,ground+31);ctx.moveTo(x+8,ground+23);ctx.lineTo(x+2,ground+35);ctx.stroke()}
   ctx.restore();
  }else if(data.biome==='city'||data.biome==='lab'){
   ctx.save();ctx.globalAlpha=.38;ctx.strokeStyle=groundTheme.edge;ctx.lineWidth=1;
-  for(let x=-((frame*speed)%64);x<W;x+=64){ctx.beginPath();ctx.moveTo(x,ground+4);ctx.lineTo(x+18,ground+H-ground);ctx.stroke()}
+  for(let x=-(worldScroll%64);x<W;x+=64){ctx.beginPath();ctx.moveTo(x,ground+4);ctx.lineTo(x+18,ground+H-ground);ctx.stroke()}
   ctx.restore();
  }
  // Subtle atmospheric bounce light at the ground edge.
@@ -786,7 +805,7 @@ async function openLeaderboard(){
  }}
 function collectPower(p){const level=data.abilityLevels[p.type]||0;powerEffects[p.type]=p.type==='shield'?600+level*180:p.type==='boost'?360:600+level*180;updatePowerHUD();beep(780,.12)}
 
-function tick(t){let dt=Math.min((t-last)/16.67||1,2);last=t;if(state==='game'){frame+=dt;if(frame>=nextWeatherFrame){weatherType=Math.floor(Math.random()*3);nextWeatherFrame=frame+600+Math.random()*900;if(weatherType===2)weatherFlash=8;}score+=dt/6;let points=Math.floor(score);if(frame>=nextSecretEvent){activeEvent=Math.random()<.55?'GOLDEN RUN':'MYSTERY SURGE';eventFrames=600;nextSecretEvent=frame+1200+Math.random()*900;$('weatherLabel').textContent='SECRET EVENT: '+activeEvent;$('weatherLabel').classList.add('show');beep(880,.16)}if(eventFrames>0){eventFrames=Math.max(0,eventFrames-dt);if(eventFrames===0){activeEvent='';$('weatherLabel').classList.remove('show')}}Object.keys(powerEffects).forEach(k=>{if(powerEffects[k]>0)powerEffects[k]=Math.max(0,powerEffects[k]-dt)});if(weatherFlash>0)weatherFlash=Math.max(0,weatherFlash-dt);if(Math.floor(frame/900)%3===2&&Math.random()<.003)weatherFlash=5;powerSpawn-=speed*dt;if(powerSpawn<=0){const ts=['magnet','shield','double'],type=ts[Math.floor(Math.random()*ts.length)];powerups.push({x:W+25,y:ground-(95+Math.random()*80),type,color:type==='magnet'?'#54d8ff':type==='shield'?'#71e6a0':'#ffe16b'});powerSpawn=850+Math.random()*650}if(points>=nextEruptionScore){triggerEruption();nextEruptionScore+=500}if(points>=nextBossScore&&bossTimer<=0){bossTimer=600;bossNotice=100;nextBossScore+=1500;beep(240,.35)}if(bossNotice>0)bossNotice=Math.max(0,bossNotice-dt);if(bossTimer>0){bossTimer=Math.max(0,bossTimer-dt);if(bossTimer===0){data.coins+=100;data.totalCoinsEarned=(data.totalCoinsEarned||0)+100;data.bossWins=(data.bossWins||0)+1;save();$('result').textContent='VOLCANO GUARDIAN DEFEATED! +100 COINS';}}scoreRewards.forEach(reward=>{if(points>=reward.score&&!data.premiumOwned.includes(reward.id)){data.premiumOwned.push(reward.id);const item=premiumItems.find(x=>x.id===reward.id);if(item)unlockedRewardsThisRun.push(item.name);save()}});speed=Math.min(17,7+Math.floor(points/100));if(eruption.age<115){eruption.age+=dt;eruption.particles.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=.105*dt;p.vx*=.994;p.life-=dt})}player.vy+=.85*dt;player.y+=player.vy*dt;spawn-=speed*dt;coinSpawn-=speed*dt;
+function tick(t){let dt=Math.min((t-last)/16.67||1,2);last=t;if(state==='game'){frame+=dt;if(frame>=nextWeatherFrame){weatherType=Math.floor(Math.random()*3);nextWeatherFrame=frame+600+Math.random()*900;if(weatherType===2)weatherFlash=8;}score+=dt/6;let points=Math.floor(score);if(frame>=nextSecretEvent){activeEvent=Math.random()<.55?'GOLDEN RUN':'MYSTERY SURGE';eventFrames=600;nextSecretEvent=frame+1200+Math.random()*900;$('weatherLabel').textContent='SECRET EVENT: '+activeEvent;$('weatherLabel').classList.add('show');beep(880,.16)}if(eventFrames>0){eventFrames=Math.max(0,eventFrames-dt);if(eventFrames===0){activeEvent='';$('weatherLabel').classList.remove('show')}}Object.keys(powerEffects).forEach(k=>{if(powerEffects[k]>0)powerEffects[k]=Math.max(0,powerEffects[k]-dt)});if(weatherFlash>0)weatherFlash=Math.max(0,weatherFlash-dt);if(Math.floor(frame/900)%3===2&&Math.random()<.003)weatherFlash=5;powerSpawn-=speed*dt;if(powerSpawn<=0){const ts=['magnet','shield','double'],type=ts[Math.floor(Math.random()*ts.length)];powerups.push({x:W+25,y:ground-(95+Math.random()*80),type,color:type==='magnet'?'#54d8ff':type==='shield'?'#71e6a0':'#ffe16b'});powerSpawn=850+Math.random()*650}if(points>=nextEruptionScore){triggerEruption();nextEruptionScore+=500}if(points>=nextBossScore&&bossTimer<=0){bossTimer=600;bossNotice=100;nextBossScore+=1500;beep(240,.35)}if(bossNotice>0)bossNotice=Math.max(0,bossNotice-dt);if(bossTimer>0){bossTimer=Math.max(0,bossTimer-dt);if(bossTimer===0){data.coins+=100;data.totalCoinsEarned=(data.totalCoinsEarned||0)+100;data.bossWins=(data.bossWins||0)+1;save();$('result').textContent='VOLCANO GUARDIAN DEFEATED! +100 COINS';}}scoreRewards.forEach(reward=>{if(points>=reward.score&&!data.premiumOwned.includes(reward.id)){data.premiumOwned.push(reward.id);const item=premiumItems.find(x=>x.id===reward.id);if(item)unlockedRewardsThisRun.push(item.name);save()}});speed=Math.min(17,7+Math.floor(points/100));worldScroll+=(speed+(powerEffects.boost>0?4:0))*dt;if(eruption.age<115){eruption.age+=dt;eruption.particles.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=.105*dt;p.vx*=.994;p.life-=dt})}player.vy+=.85*dt;player.y+=player.vy*dt;spawn-=speed*dt;coinSpawn-=speed*dt;
  if(spawn<=0){let w=65+Math.random()*60;pits.push({x:W+20,w});const randomGap=900+Math.random()*500;spawn=w+randomGap}
  if(coinSpawn<=0){money.push({x:W+20,y:ground-(85+Math.random()*70),r:11});coinSpawn=500+Math.random()*350}
  pits.forEach(p=>p.x-=(speed+(powerEffects.boost>0?4:0))*dt);pits=pits.filter(p=>p.x+p.w>0);money.forEach(m=>{m.x-=(speed+(powerEffects.boost>0?4:0))*dt;if(powerEffects.magnet>0&&Math.abs(m.x-player.x)<210){m.x+=(player.x-m.x)*.10*dt;m.y+=(player.y+player.h/2-m.y)*.10*dt}});money=money.filter(m=>m.x>-20);powerups.forEach(p=>p.x-=(speed+(powerEffects.boost>0?4:0))*dt);powerups=powerups.filter(p=>{if(rectHit({x:player.x,y:player.y,w:player.w,h:player.h},{x:p.x-13,y:p.y-13,w:26,h:26})){collectPower(p);return false}return p.x>-30});
