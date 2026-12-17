@@ -484,6 +484,62 @@ function draw(){
   ctx.fillStyle='#607f62';ctx.fillRect(0,ground-13,W,6);
   ctx.fillStyle='#d1b995';ctx.fillRect(0,ground-7,W,7);
   ctx.fillStyle='#f4e3bf';for(let x=0;x<W;x+=58)ctx.fillRect(x,ground-5,27,2);
+  // ULTRA DETAIL PASS: atmospheric clouds, facade depth, balconies and street life.
+  // Soft sunlit cloud ribbons add depth without hiding the skyline.
+  for(let i=0;i<4;i++){
+   const cx=((i*265-frame*(.10+i*.025)+W*4)%(W+220))-110,cy=52+i*29;
+   ctx.save();ctx.globalAlpha=.11;ctx.fillStyle='#fff4dc';ctx.shadowColor='#fff4dc';ctx.shadowBlur=24;
+   ctx.beginPath();ctx.ellipse(cx,cy,76+i*9,9+i*2,-.04,0,Math.PI*2);ctx.fill();ctx.restore();
+  }
+  // Fine facade joints, balcony rails and reflected sunlight on the middle buildings.
+  for(let i=0;i<9;i++){
+   const bx=i*112-((midShift*.55)%112),bh=72+(i*47)%110,bw=86;
+   if(bx>W+5||bx+bw<0)continue;
+   ctx.save();
+   ctx.globalAlpha=.22;ctx.strokeStyle='#f4e8cf';ctx.lineWidth=1;
+   for(let yy=ground-bh+18;yy<ground-13;yy+=24){
+    ctx.beginPath();ctx.moveTo(bx+4,yy);ctx.lineTo(bx+bw-4,yy);ctx.stroke();
+   }
+   ctx.globalAlpha=.30;ctx.strokeStyle='#304a5b';
+   for(let xx=bx+8;xx<bx+bw-5;xx+=19){
+    ctx.beginPath();ctx.moveTo(xx,ground-bh+8);ctx.lineTo(xx,ground-10);ctx.stroke();
+   }
+   ctx.restore();
+  }
+  // A tree-lined planted median with layered foliage and small flower beds.
+  for(let i=0;i<7;i++){
+   const x=i*151-((nearShift*1.15)%151)+70,y=ground-19;
+   ctx.fillStyle='#6b5948';ctx.fillRect(x-2,y-31,5,32);
+   for(let k=0;k<5;k++){
+    const a=k*Math.PI*2/5;
+    ctx.fillStyle=['#426e50','#56865a','#6f9861','#477b55','#82a66c'][k];
+    ctx.beginPath();ctx.ellipse(x+Math.cos(a)*8,y-37+Math.sin(a)*6,12,10,a*.2,0,Math.PI*2);ctx.fill();
+   }
+   ctx.fillStyle='#d4b99a';ctx.fillRect(x-16,ground-11,32,4);
+   ctx.fillStyle='#e8c5a4';ctx.fillRect(x-10,ground-10,3,2);ctx.fillRect(x+5,ground-10,3,2);
+  }
+  // Small moving city traffic silhouettes on the boulevard, behind the runner.
+  for(let i=0;i<3;i++){
+   const x=((i*345-frame*(1.25+i*.18)+W*3)%(W+150))-75;
+   const y=ground-25-(i%2)*5,w=48+(i%2)*12;
+   ctx.save();ctx.globalAlpha=.84;
+   ctx.fillStyle='#273b4a';ctx.beginPath();ctx.moveTo(x+4,y);ctx.lineTo(x+12,y-12);ctx.lineTo(x+w-12,y-12);ctx.lineTo(x+w,y);ctx.closePath();ctx.fill();
+   ctx.fillStyle=i%2?'#a9c4c9':'#d4d9d0';ctx.fillRect(x+15,y-10,w-29,7);
+   ctx.fillStyle='#e8d6a5';ctx.fillRect(x+w-5,y-7,4,3);
+   ctx.fillStyle='#151e27';ctx.beginPath();ctx.arc(x+12,y+1,5,0,Math.PI*2);ctx.arc(x+w-12,y+1,5,0,Math.PI*2);ctx.fill();
+   ctx.fillStyle='#a8b5b5';ctx.beginPath();ctx.arc(x+12,y+1,2,0,Math.PI*2);ctx.arc(x+w-12,y+1,2,0,Math.PI*2);ctx.fill();
+   ctx.restore();
+  }
+  // Sun glints on glass and a subtle cinematic bloom at the horizon.
+  ctx.save();ctx.globalCompositeOperation='screen';
+  const bloom=ctx.createLinearGradient(0,ground-150,0,ground+12);
+  bloom.addColorStop(0,'#fff1d000');bloom.addColorStop(.72,'#fff1d018');bloom.addColorStop(1,'#fff1d000');
+  ctx.fillStyle=bloom;ctx.fillRect(0,ground-150,W,162);
+  for(let i=0;i<6;i++){
+   const gx=(i*163+frame*.04)%W,gy=ground-120-(i%3)*31;
+   ctx.globalAlpha=.18;ctx.fillStyle='#fff0c8';ctx.fillRect(gx,gy,20,2);
+  }
+  ctx.restore();
 }else if(data.biome==='ice'){
   ctx.save();const aur=ctx.createLinearGradient(0,35,W,185);aur.addColorStop(0,'#52ffe000');aur.addColorStop(.5,'#62f4e855');aur.addColorStop(1,'#83caff00');ctx.fillStyle=aur;ctx.beginPath();ctx.moveTo(0,100);ctx.quadraticCurveTo(220,10,410,105);ctx.quadraticCurveTo(620,195,W,55);ctx.lineTo(W,150);ctx.lineTo(0,170);ctx.closePath();ctx.fill();ctx.restore();
   ctx.fillStyle='#d9f6ff';ctx.shadowColor='#b9efff';ctx.shadowBlur=24;ctx.beginPath();ctx.arc(710,105,25,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
