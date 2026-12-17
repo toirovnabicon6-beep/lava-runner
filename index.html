@@ -389,7 +389,7 @@ function draw(){
  }else if(data.biome==='city'){
   // DUSHANBE REALISTIC CITY PASS: layered boulevard skyline, glass towers,
   // residential blocks, landscaped public space and recognisable civic forms.
-  const farShift=(frame*.10)%260, cityShift=worldScroll, midShift=cityShift, nearShift=cityShift;
+  const cityShift=worldScroll, farShift=cityShift, midShift=cityShift, nearShift=cityShift;
   // Pale mountain ridge behind the city, inspired by the Hissar range.
   const ridge=ctx.createLinearGradient(0,ground-245,0,ground);
   ridge.addColorStop(0,'#8799ad');ridge.addColorStop(1,'#52677d');
